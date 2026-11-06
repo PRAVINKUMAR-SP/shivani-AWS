@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://shivani-db.cn4k6qwks3p5.ap-south-1.rds.amazonaws.com:5432/shivani
-    username: postgres
-    password: Opffarmy007
+    url: jdbc:postgresql://shivanitech.cx6ewmcuqqso.ap-south-1.rds.amazonaws.com:5432/postgres?sslmode=verify-full&sslrootcert=./global-bundle.pem
+    username: shivani
+    password: shivani-db
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 20
