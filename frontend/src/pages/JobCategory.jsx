@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowLeft } from 'lucide-react';
 import Seo from '../components/Seo';
@@ -45,14 +45,17 @@ const CATEGORY_CONFIG = {
 
 export default function JobCategory({ onLoginClick }) {
   const { category } = useParams();
+  const { pathname } = useLocation();
+  const slug = (category || pathname.replace(/^\/jobs\/(?:category\/)?/, '').replace(/\/$/, '') || 'all').toLowerCase();
+  const displayCategory = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   const { user } = useAuth();
-  const config = CATEGORY_CONFIG[category?.toLowerCase()] || {
-    title: `${category?.replace(/-/g, ' ')} Jobs | Shivani Technologies`,
-    heading: `${category?.replace(/-/g, ' ')} Jobs`,
-    description: `Discover top ${category?.replace(/-/g, ' ')} vacancies and career opportunities on Shivani Technologies.`,
+  const config = CATEGORY_CONFIG[slug] || {
+    title: `${displayCategory} Jobs | Shivani Technologies`,
+    heading: `${displayCategory} Jobs`,
+    description: `Discover top ${displayCategory} vacancies and career opportunities on Shivani Technologies.`,
     filterKey: 'title',
-    filterValue: category?.replace(/-/g, ' ') || '',
-    introText: `Browse matching job openings for ${category?.replace(/-/g, ' ')}.`
+    filterValue: displayCategory,
+    introText: `Browse matching job openings for ${displayCategory}.`
   };
 
   const [jobs, setJobs] = useState([]);
@@ -125,14 +128,14 @@ export default function JobCategory({ onLoginClick }) {
       }
     };
     fetchJobs();
-  }, [category, config.filterKey, config.filterValue]);
+  }, [slug, config.filterKey, config.filterValue]);
 
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] min-h-[calc(100vh-80px)] py-8 sm:py-10 pb-16 px-4 transition-colors duration-300">
       <Seo
         title={config.title}
         description={config.description}
-        path={`/jobs/${category}`}
+        path={pathname}
       />
 
       <div className="max-w-6xl mx-auto">
@@ -166,6 +169,7 @@ export default function JobCategory({ onLoginClick }) {
               <JobCard
                 key={job.id}
                 {...job}
+                logo={job.employer?.profilePicUrl}
                 applied={Object.prototype.hasOwnProperty.call(appliedJobStatuses, job.id)}
                 appStatus={appliedJobStatuses[job.id]}
                 onApply={handleApply}
