@@ -1,79 +1,54 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { getInitials } from '../utils/helpers';
-import { Search, MapPin, Briefcase, Bookmark as BookmarkIcon } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Search, MapPin, X } from 'lucide-react';
 import axios from 'axios';
 import Seo from '../components/Seo';
+import JobCard from '../components/JobCard';
+import { JobGridSkeleton } from '../components/PageLoader';
+import { useAuth } from '../context/AuthContext';
+import { toast } from 'react-toastify';
 
-const JobCard = ({ id, title, company, location, salary, type, tags, time, postedAt, employer }) => {
-  const getRelativeTime = () => {
-    if (time) return time;
-    if (!postedAt) return 'Recently posted';
-    const diff = Math.floor((new Date() - new Date(postedAt)) / (1000 * 60 * 60 * 24));
-    if (diff === 0) return 'Recently posted';
-    if (diff === 1) return '1d ago';
-    return `${diff}d ago`;
-  };
-
-  return (
-    <div className="card p-4 sm:p-6 flex flex-col h-full bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
-      <div className="flex justify-between items-start mb-4 sm:mb-5">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-slate-50 dark:bg-slate-700 border border-slate-100 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded-2xl flex items-center justify-center font-bold text-xl sm:text-2xl uppercase shadow-sm overflow-hidden flex-shrink-0">
-            {employer?.profilePicUrl ? (
-              <img src={employer.profilePicUrl.replace(/^https?:\/\/localhost:\d+/, '').replace(/^\/uploads\//, '/api/uploads/')} alt="Company Logo" className="w-full h-full object-cover" />
-            ) : (
-              getInitials(company) || 'C'
-            )}
-          </div>
-          <div>
-            <Link to={`/jobs/${id}`} className="hover:text-blue-600 transition-colors">
-              <h3 className="font-bold text-slate-900 dark:text-white text-base sm:text-lg line-clamp-1">{title}</h3>
-            </Link>
-            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm line-clamp-1 flex items-center gap-1 mt-0.5">
-              <span className="capitalize">{company}</span>
-            </p>
-          </div>
-        </div>
-        <button className="text-slate-400 hover:text-blue-600 transition-colors p-1">
-          <BookmarkIcon className="w-5 h-5" />
-        </button>
-      </div>
-      
-      <div className="flex flex-wrap gap-2.5 sm:gap-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4 sm:mb-5 pb-4 sm:pb-5 border-b border-slate-100 dark:border-slate-700">
-        <div className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-slate-400" /> {location}</div>
-        <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">{salary}</div>
-        <div className="flex items-center gap-1.5"><Briefcase className="w-3.5 h-3.5 text-slate-400" /> {type}</div>
-      </div>
-      
-      <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-5 sm:mb-6 mt-1">
-        {tags && tags.map((tag, i) => (
-          <span key={i} className="px-2.5 py-1 bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200/50 dark:border-slate-600 text-xs font-medium rounded-lg">
-            {tag}
-          </span>
-        ))}
-      </div>
-      
-      <div className="flex justify-between items-center mt-auto pt-2">
-        <span className="text-slate-400 text-xs sm:text-sm font-medium">{getRelativeTime()}</span>
-        <Link to={`/jobs/${id}`} className="btn-primary py-1.5 sm:py-2 px-4 sm:px-5 text-xs sm:text-sm">
-          View Job
-        </Link>
-      </div>
-    </div>
-  );
-};
-
-const JobsPage = () => {
+const JobsPage = ({ onLoginClick }) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
   const [jobs, setJobs] = useState([]);
+  const [savedJobIds, setSavedJobIds] = useState([]);
+  const [appliedJobStatuses, setAppliedJobStatuses] = useState({});
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [locationTerm, setLocationTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('company') || searchParams.get('q') || '');
+  const [locationTerm, setLocationTerm] = useState(() => searchParams.get('location') || '');
   const [freshnessFilter, setFreshnessFilter] = useState('all');
+
+  useEffect(() => {
+    const q = searchParams.get('company') || searchParams.get('q') || '';
+    const loc = searchParams.get('location') || '';
+    setSearchTerm(q);
+    setLocationTerm(loc);
+  }, [searchParams]);
 
   useEffect(() => {
     fetchJobs();
   }, []);
+
+  useEffect(() => {
+    if (user && (user.role === 'SEEKER' || user.role === 'ADMIN')) {
+      axios.get('/api/seeker/saved-jobs')
+        .then(res => setSavedJobIds((res.data || []).map(sj => sj.job?.id).filter(Boolean)))
+        .catch(() => {});
+      axios.get('/api/applications/seeker')
+        .then(res => {
+          const map = {};
+          (res.data || []).forEach(app => {
+            if (app.job?.id) map[app.job.id] = app.status || 'PENDING';
+          });
+          setAppliedJobStatuses(map);
+        })
+        .catch(() => {});
+    } else {
+      setSavedJobIds([]);
+      setAppliedJobStatuses({});
+    }
+  }, [user]);
 
   const fetchJobs = async () => {
     try {
@@ -86,98 +61,226 @@ const JobsPage = () => {
     }
   };
 
+  const handleToggleSave = async (jobId) => {
+    if (!user) {
+      if (onLoginClick) onLoginClick();
+      else toast.info('Please sign in to save jobs');
+      return;
+    }
+    if (user.role !== 'SEEKER' && user.role !== 'ADMIN') {
+      toast.warning('Only Job Seekers can bookmark jobs');
+      return;
+    }
+    try {
+      await axios.post(`/api/seeker/save-job/${jobId}`);
+      const alreadySaved = savedJobIds.includes(jobId);
+      setSavedJobIds(prev => alreadySaved ? prev.filter(id => id !== jobId) : [...prev, jobId]);
+      toast.success(alreadySaved ? 'Removed from saved jobs' : 'Job saved!');
+    } catch {
+      toast.error('Failed to update saved jobs');
+    }
+  };
+
+  const handleApply = async (jobId) => {
+    if (!user) {
+      if (onLoginClick) onLoginClick();
+      else toast.info('Please sign in to apply for jobs');
+      return;
+    }
+    if (user.role !== 'SEEKER' && user.role !== 'ADMIN') {
+      toast.warning('Only Job Seekers can apply for jobs');
+      return;
+    }
+    try {
+      await axios.post(`/api/applications/${jobId}`);
+      setAppliedJobStatuses(prev => ({ ...prev, [jobId]: 'PENDING' }));
+      toast.success('Application submitted successfully!');
+    } catch (err) {
+      const msg = typeof err?.response?.data === 'string'
+        ? err.response.data
+        : err?.response?.data?.message || 'Failed to apply for this job';
+      toast.error(msg);
+    }
+  };
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setLocationTerm('');
+    setFreshnessFilter('all');
+    setSearchParams({});
+    toast.info('Filters cleared');
+  };
+
   const filteredJobs = jobs.filter(job => {
-    const matchesSearch = !searchTerm || 
-      job.title?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      job.company?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      job.tags?.some(t => t.toLowerCase().includes(searchTerm.toLowerCase()));
-    
-    const matchesLocation = !locationTerm || 
-      job.location?.toLowerCase().includes(locationTerm.toLowerCase());
-    
+    const q = searchTerm.trim().toLowerCase();
+    const matchesSearch = !q ||
+      job.title?.toLowerCase().includes(q) ||
+      job.company?.toLowerCase().includes(q) ||
+      job.description?.toLowerCase().includes(q) ||
+      job.tags?.some(t => t.toLowerCase().includes(q));
+
+    const loc = locationTerm.trim().toLowerCase();
+    const matchesLocation = !loc ||
+      job.location?.toLowerCase().includes(loc);
+
     let matchesFreshness = true;
-    if (freshnessFilter !== 'all') {
-      if (!job.postedAt) {
-        matchesFreshness = true;
-      } else {
-        const diff = Math.floor((new Date() - new Date(job.postedAt)) / (1000 * 60 * 60 * 24));
-        if (freshnessFilter === '1' && diff > 1) matchesFreshness = false;
-        if (freshnessFilter === '3' && diff > 3) matchesFreshness = false;
-        if (freshnessFilter === '7' && diff > 7) matchesFreshness = false;
-        if (freshnessFilter === '14' && diff > 14) matchesFreshness = false;
-      }
+    if (freshnessFilter !== 'all' && job.postedAt) {
+      const diff = Math.floor((new Date() - new Date(job.postedAt)) / (1000 * 60 * 60 * 24));
+      if (freshnessFilter === '1' && diff > 1) matchesFreshness = false;
+      if (freshnessFilter === '3' && diff > 3) matchesFreshness = false;
+      if (freshnessFilter === '7' && diff > 7) matchesFreshness = false;
+      if (freshnessFilter === '14' && diff > 14) matchesFreshness = false;
     }
 
     return matchesSearch && matchesLocation && matchesFreshness;
   });
 
+  const hasActiveFilters = Boolean(searchTerm || locationTerm || freshnessFilter !== 'all');
+
   return (
-    <div className="bg-slate-50 dark:bg-[#0f172a] pt-8 sm:pt-12 pb-20 px-4 min-h-[calc(100vh-80px)] transition-colors duration-300">
-      <Seo 
+    <div className="bg-slate-50 dark:bg-[#0f172a] pt-6 sm:pt-12 pb-16 sm:pb-20 px-4 min-h-[calc(100vh-80px)] transition-colors duration-300">
+      <Seo
         title="Latest IT & Tech Jobs in Chennai & India | Shivani Technologies"
         description="Browse all verified active job vacancies, fresher opportunities, and software engineering roles on Shivani Technologies Job Portal."
         path="/jobs"
       />
       <div className="max-w-7xl mx-auto">
-        <div className="text-center space-y-3 sm:space-y-4 mb-8 sm:mb-12">
-          <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 dark:text-white">
-            Explore Top Roles on <span className="text-blue-600 dark:text-blue-400">Shivani Technologies Job Portal</span>
+        <div className="text-center space-y-2.5 sm:space-y-4 mb-6 sm:mb-10">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-slate-900 dark:text-white leading-tight">
+            Explore Top Roles on <span className="text-blue-600 dark:text-blue-400">Shivani Technologies</span>
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-base sm:text-lg max-w-2xl mx-auto">
-            Discover exciting career opportunities and verified jobs on shivanitech that match your skills and aspirations.
+          <p className="text-slate-500 dark:text-slate-400 text-sm sm:text-lg max-w-2xl mx-auto">
+            Discover verified career opportunities on shivanitech that match your skills and aspirations.
           </p>
         </div>
 
         {/* Search Bar Area */}
-        <div className="max-w-5xl mx-auto mb-8 sm:mb-12 flex flex-col md:flex-row gap-3 sm:gap-4">
-          <div className="flex-1 flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 sm:px-6 py-3.5 sm:py-4 shadow-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
-            <Search className="w-5 h-5 text-slate-400 mr-3 shrink-0" />
-            <input 
-              type="text" 
-              placeholder="Job title, keywords, or company" 
-              className="flex-1 min-w-0 outline-none text-slate-800 dark:text-white placeholder:text-slate-400 bg-transparent text-sm sm:text-base"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+        <div className="max-w-5xl mx-auto mb-6 sm:mb-10 bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3">
+            <div className="flex-1 flex items-center bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-0.5 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+              <Search className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 mr-2.5 shrink-0" />
+              <input
+                type="text"
+                placeholder="Job title, skills, or company"
+                className="flex-1 min-w-0 py-3 outline-none text-slate-800 dark:text-white placeholder:text-slate-400 bg-transparent text-sm sm:text-base"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+              {searchTerm && (
+                <button type="button" onClick={() => setSearchTerm('')} aria-label="Clear search" className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 -mr-1.5 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg">
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+            <div className="flex-1 flex items-center bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-0.5 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+              <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 mr-2.5 shrink-0" />
+              <input
+                type="text"
+                placeholder="Location or 'remote'"
+                className="flex-1 min-w-0 py-3 outline-none text-slate-800 dark:text-white placeholder:text-slate-400 bg-transparent text-sm sm:text-base"
+                value={locationTerm}
+                onChange={(e) => setLocationTerm(e.target.value)}
+              />
+              {locationTerm && (
+                <button type="button" onClick={() => setLocationTerm('')} aria-label="Clear location" className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 -mr-1.5 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg">
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+            <div className="flex items-center bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-0.5 focus-within:ring-2 focus-within:ring-blue-500">
+              <select
+                value={freshnessFilter}
+                onChange={(e) => setFreshnessFilter(e.target.value)}
+                aria-label="Filter by posted date"
+                className="py-3 outline-none text-slate-700 dark:text-slate-200 bg-transparent cursor-pointer font-medium text-sm sm:text-base w-full"
+              >
+                <option value="all" className="dark:bg-slate-800">Any time</option>
+                <option value="1" className="dark:bg-slate-800">Past 24 hours</option>
+                <option value="3" className="dark:bg-slate-800">Past 3 days</option>
+                <option value="7" className="dark:bg-slate-800">Past 7 days</option>
+                <option value="14" className="dark:bg-slate-800">Past 14 days</option>
+              </select>
+            </div>
           </div>
-          <div className="flex-1 flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 sm:px-6 py-3.5 sm:py-4 shadow-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
-            <MapPin className="w-5 h-5 text-slate-400 mr-3 shrink-0" />
-            <input 
-              type="text" 
-              placeholder="Location or 'remote'" 
-              className="flex-1 min-w-0 outline-none text-slate-800 dark:text-white placeholder:text-slate-400 bg-transparent text-sm sm:text-base"
-              value={locationTerm}
-              onChange={(e) => setLocationTerm(e.target.value)}
-            />
+
+          {/* Quick-tap Mobile Filter Chips */}
+          <div className="flex flex-wrap gap-2 mt-3">
+            {[
+              { label: 'Remote', type: 'loc', value: 'Remote' },
+              { label: 'Chennai', type: 'loc', value: 'Chennai' },
+              { label: 'Java', type: 'q', value: 'Java' },
+              { label: 'React', type: 'q', value: 'React' },
+              { label: 'Fresher', type: 'q', value: 'Fresher' },
+            ].map((chip) => {
+              const active = chip.type === 'loc'
+                ? locationTerm.toLowerCase() === chip.value.toLowerCase()
+                : searchTerm.toLowerCase() === chip.value.toLowerCase();
+              return (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => {
+                    if (chip.type === 'loc') {
+                      setLocationTerm(active ? '' : chip.value);
+                    } else {
+                      setSearchTerm(active ? '' : chip.value);
+                    }
+                  }}
+                  className={`px-3 py-1.5 min-h-[38px] rounded-full text-xs font-semibold border transition-colors ${
+                    active
+                      ? 'bg-blue-600 text-white border-blue-600'
+                      : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
           </div>
-          <div className="flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3.5 sm:py-4 shadow-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
-            <select 
-              value={freshnessFilter}
-              onChange={(e) => setFreshnessFilter(e.target.value)}
-              className="outline-none text-slate-700 dark:text-slate-200 bg-transparent cursor-pointer font-medium text-sm sm:text-base w-full"
-            >
-              <option value="all" className="dark:bg-slate-800">Any time</option>
-              <option value="1" className="dark:bg-slate-800">Past 24 hours</option>
-              <option value="3" className="dark:bg-slate-800">Past 3 days</option>
-              <option value="7" className="dark:bg-slate-800">Past 7 days</option>
-              <option value="14" className="dark:bg-slate-800">Past 14 days</option>
-            </select>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 text-xs sm:text-sm">
+            <span className="text-slate-500 dark:text-slate-400 font-medium">
+              Showing <strong className="text-slate-900 dark:text-white">{filteredJobs.length}</strong> {filteredJobs.length === 1 ? 'role' : 'roles'}
+            </span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-blue-600 dark:text-blue-400 font-semibold hover:underline inline-flex items-center gap-1 min-h-[38px] px-2 -my-1"
+              >
+                <X className="w-3.5 h-3.5" /> Clear filters
+              </button>
+            )}
           </div>
-          <button className="btn-primary py-3.5 sm:py-4 px-8 sm:px-10 whitespace-nowrap shadow-md text-base sm:text-lg w-full md:w-auto">
-            Search
-          </button>
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div></div>
+          <JobGridSkeleton count={6} />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredJobs.length === 0 && (
-              <p className="text-slate-500 col-span-full text-center py-20">No jobs found.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+            {filteredJobs.length === 0 ? (
+              <div className="col-span-full text-center py-16 bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 p-6">
+                <p className="text-slate-600 dark:text-slate-300 font-semibold mb-2">No jobs match your filters.</p>
+                <p className="text-slate-400 text-sm mb-4">Try clearing your search terms or checking other locations.</p>
+                {hasActiveFilters && (
+                  <button type="button" onClick={clearFilters} className="btn-primary py-2.5 px-6 text-sm inline-flex">
+                    Show All Jobs
+                  </button>
+                )}
+              </div>
+            ) : (
+              filteredJobs.map((job) => (
+                <JobCard
+                  key={job.id}
+                  {...job}
+                  isSaved={savedJobIds.includes(job.id)}
+                  onToggleSave={handleToggleSave}
+                  applied={Object.prototype.hasOwnProperty.call(appliedJobStatuses, job.id)}
+                  appStatus={appliedJobStatuses[job.id]}
+                  onApply={handleApply}
+                />
+              ))
             )}
-            {filteredJobs.map((job) => (
-              <JobCard key={job.id} {...job} />
-            ))}
           </div>
         )}
       </div>

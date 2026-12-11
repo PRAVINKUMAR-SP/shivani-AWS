@@ -1,47 +1,96 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { ToastContainer, toast, Zoom } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import AuthModals from './components/AuthModals';
+import { PageSuspenseFallback } from './components/PageLoader';
 import LandingPage from './pages/LandingPage';
-import JobSeekerDashboard from './pages/JobSeekerDashboard';
-import EmployerDashboard from './pages/EmployerDashboard';
-import AdminDashboard from './pages/AdminDashboard';
 import JobsPage from './pages/JobsPage';
-import JobDetails from './pages/JobDetails';
-import JobCategory from './pages/JobCategory';
-import CompaniesPage from './pages/CompaniesPage';
-import ServicesPage from './pages/ServicesPage';
-import FinancialPage from './pages/FinancialPage';
-import ContactPage from './pages/ContactPage';
 import { AuthProvider } from './context/AuthContext';
-import TestPage from './pages/TestPage';
-import MobileAuth from './pages/MobileAuth';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Download } from 'lucide-react';
 
+const JobSeekerDashboard = lazy(() => import('./pages/JobSeekerDashboard'));
+const EmployerDashboard = lazy(() => import('./pages/EmployerDashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const JobDetails = lazy(() => import('./pages/JobDetails'));
+const JobCategory = lazy(() => import('./pages/JobCategory'));
+const CompaniesPage = lazy(() => import('./pages/CompaniesPage'));
+const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const FinancialPage = lazy(() => import('./pages/FinancialPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const TestPage = lazy(() => import('./pages/TestPage'));
+const MobileAuth = lazy(() => import('./pages/MobileAuth'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+
 function ScrollToTop() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    // Scroll immediately
-    window.scrollTo(0, 0);
-    
-    // Also try scrolling after a tiny delay in case rendering is slightly delayed
-    setTimeout(() => {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      const mainContent = document.getElementById('main-container');
-      if (mainContent) {
-        mainContent.scrollTo(0, 0);
-      }
-    }, 10);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname]);
 
   return null;
+}
+
+function NativeBackHandler() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const listenerPromise = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      const rootPaths = ['/', '/seeker-dashboard', '/employer-dashboard', '/admin-dashboard'];
+      if (!rootPaths.includes(location.pathname) && (canGoBack || window.history.length > 1)) {
+        navigate(-1);
+      } else {
+        CapacitorApp.exitApp();
+      }
+    });
+
+    return () => {
+      listenerPromise.then((listener) => listener.remove()).catch(() => {});
+    };
+  }, [location.pathname, navigate]);
+
+  return null;
+}
+
+function AnimatedRoutes({ onOpenAuth }) {
+  const { pathname } = useLocation();
+
+  return (
+    <div key={pathname} className="flex-1 w-full max-w-full animate-route-enter">
+      <Suspense fallback={<PageSuspenseFallback />}>
+        <Routes>
+          <Route path="/" element={<LandingPage onLoginClick={onOpenAuth} />} />
+          <Route path="/seeker-dashboard" element={<JobSeekerDashboard />} />
+          <Route path="/employer-dashboard" element={<EmployerDashboard />} />
+          <Route path="/admin-dashboard" element={<AdminDashboard />} />
+          <Route path="/jobs" element={<JobsPage onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs/chennai" element={<JobCategory onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs/fresher" element={<JobCategory onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs/software-developer" element={<JobCategory onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs/java-developer" element={<JobCategory onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs/category/:category" element={<JobCategory onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs/:id" element={<JobDetails onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs/:id/:slug" element={<JobDetails onLoginClick={onOpenAuth} />} />
+          <Route path="/companies" element={<CompaniesPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/financial" element={<FinancialPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/test" element={<TestPage onLoginClick={onOpenAuth} />} />
+          <Route path="/mobile-auth" element={<MobileAuth />} />
+          <Route path="/reset-password" element={<ResetPasswordPage onLoginClick={onOpenAuth} />} />
+        </Routes>
+      </Suspense>
+    </div>
+  );
 }
 
 function App() {
@@ -49,6 +98,16 @@ function App() {
   const [updateInfo, setUpdateInfo] = useState(null);
 
   useEffect(() => {
+    const logoutReason = sessionStorage.getItem('st_logout_toast');
+    if (logoutReason) {
+      sessionStorage.removeItem('st_logout_toast');
+      if (logoutReason === 'expired') {
+        toast.warning('Session expired. Please sign in again.');
+      } else {
+        toast.info('Signed out successfully.');
+      }
+    }
+
     if (Capacitor.isNativePlatform()) {
       registerPushNotifications();
       checkAppVersion();
@@ -149,43 +208,26 @@ function App() {
     <AuthProvider>
       <Router>
         <ScrollToTop />
+        <NativeBackHandler />
         <ToastContainer 
           position="top-right"
+          transition={Zoom}
           autoClose={3000}
+          limit={3}
           hideProgressBar={false}
-          newestOnTop={false}
+          newestOnTop={true}
           closeOnClick
           rtl={false}
           pauseOnFocusLoss
           draggable
           pauseOnHover
           theme="colored"
+          style={{ marginTop: 'calc(4.25rem + env(safe-area-inset-top))', zIndex: 200 }}
         />
-        <div id="main-container" className="min-h-[100dvh] bg-slate-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] w-full relative">
+        <div id="main-container" className="min-h-[100dvh] bg-slate-50 dark:bg-[#0f172a] overflow-x-clip flex flex-col pt-[calc(4rem+env(safe-area-inset-top))] lg:pt-[calc(5rem+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] w-full relative transition-colors duration-300">
           <Header onLoginClick={() => setIsAuthModalOpen(true)} />
           
-          <div className="flex-1 w-full max-w-full">
-            <Routes>
-              <Route path="/" element={<LandingPage onLoginClick={() => setIsAuthModalOpen(true)} />} />
-              <Route path="/seeker-dashboard" element={<JobSeekerDashboard />} />
-              <Route path="/employer-dashboard" element={<EmployerDashboard />} />
-              <Route path="/admin-dashboard" element={<AdminDashboard />} />
-              <Route path="/jobs" element={<JobsPage />} />
-              <Route path="/jobs/chennai" element={<JobCategory />} />
-              <Route path="/jobs/fresher" element={<JobCategory />} />
-              <Route path="/jobs/software-developer" element={<JobCategory />} />
-              <Route path="/jobs/java-developer" element={<JobCategory />} />
-              <Route path="/jobs/category/:category" element={<JobCategory />} />
-              <Route path="/jobs/:id" element={<JobDetails onLoginClick={() => setIsAuthModalOpen(true)} />} />
-              <Route path="/jobs/:id/:slug" element={<JobDetails onLoginClick={() => setIsAuthModalOpen(true)} />} />
-              <Route path="/companies" element={<CompaniesPage />} />
-              <Route path="/services" element={<ServicesPage />} />
-              <Route path="/financial" element={<FinancialPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/test" element={<TestPage />} />
-              <Route path="/mobile-auth" element={<MobileAuth />} />
-            </Routes>
-          </div>
+          <AnimatedRoutes onOpenAuth={() => setIsAuthModalOpen(true)} />
           <Footer />
 
           <AuthModals 

@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { MapPin, Briefcase, ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Seo from '../components/Seo';
-import { getInitials } from '../utils/helpers';
+import JobCard from '../components/JobCard';
+import { JobGridSkeleton } from '../components/PageLoader';
+import { useAuth } from '../context/AuthContext';
+import { toast } from 'react-toastify';
 
 const CATEGORY_CONFIG = {
   'chennai': {
@@ -40,8 +43,9 @@ const CATEGORY_CONFIG = {
   }
 };
 
-export default function JobCategory() {
+export default function JobCategory({ onLoginClick }) {
   const { category } = useParams();
+  const { user } = useAuth();
   const config = CATEGORY_CONFIG[category?.toLowerCase()] || {
     title: `${category?.replace(/-/g, ' ')} Jobs | Shivani Technologies`,
     heading: `${category?.replace(/-/g, ' ')} Jobs`,
@@ -52,114 +56,120 @@ export default function JobCategory() {
   };
 
   const [jobs, setJobs] = useState([]);
+  const [appliedJobStatuses, setAppliedJobStatuses] = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchJobs();
-  }, [category]);
+    if (user && (user.role === 'SEEKER' || user.role === 'ADMIN')) {
+      axios.get('/api/applications/seeker')
+        .then(res => {
+          const map = {};
+          (res.data || []).forEach(app => {
+            if (app.job?.id) map[app.job.id] = app.status || 'PENDING';
+          });
+          setAppliedJobStatuses(map);
+        })
+        .catch(() => {});
+    } else {
+      setAppliedJobStatuses({});
+    }
+  }, [user]);
 
-  const fetchJobs = async () => {
+  const handleApply = async (jobId) => {
+    if (!user) {
+      if (onLoginClick) onLoginClick();
+      else toast.info('Please sign in to apply for jobs');
+      return;
+    }
+    if (user.role !== 'SEEKER' && user.role !== 'ADMIN') {
+      toast.warning('Only Job Seekers can apply for jobs');
+      return;
+    }
     try {
-      setLoading(true);
-      const res = await axios.get('/api/jobs');
-      const allJobs = res.data;
-      
-      const filtered = allJobs.filter(job => {
-        const val = config.filterValue.toLowerCase();
-        if (config.filterKey === 'location') {
-          return job.location?.toLowerCase().includes(val);
-        }
-        if (config.filterKey === 'tag') {
-          return job.tags?.some(t => t.toLowerCase().includes(val)) ||
-                 job.title?.toLowerCase().includes(val);
-        }
-        return job.title?.toLowerCase().includes(val) ||
-               job.tags?.some(t => t.toLowerCase().includes(val));
-      });
-
-      setJobs(filtered.length > 0 ? filtered : allJobs.slice(0, 6));
-    } catch (e) {
-      console.error('Failed to load category jobs', e);
-    } finally {
-      setLoading(false);
+      await axios.post(`/api/applications/${jobId}`);
+      setAppliedJobStatuses(prev => ({ ...prev, [jobId]: 'PENDING' }));
+      toast.success('Application submitted successfully!');
+    } catch (err) {
+      const msg = typeof err?.response?.data === 'string'
+        ? err.response.data
+        : err?.response?.data?.message || 'Failed to apply for this job';
+      toast.error(msg);
     }
   };
 
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        setLoading(true);
+        const res = await axios.get('/api/jobs');
+        const allJobs = res.data || [];
+
+        const filtered = allJobs.filter(job => {
+          const val = config.filterValue.toLowerCase();
+          if (config.filterKey === 'location') {
+            return job.location?.toLowerCase().includes(val);
+          }
+          if (config.filterKey === 'tag') {
+            return job.tags?.some(t => t.toLowerCase().includes(val)) ||
+              job.title?.toLowerCase().includes(val);
+          }
+          return job.title?.toLowerCase().includes(val) ||
+            job.tags?.some(t => t.toLowerCase().includes(val));
+        });
+
+        setJobs(filtered.length > 0 ? filtered : allJobs.slice(0, 6));
+      } catch (e) {
+        console.error('Failed to load category jobs', e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchJobs();
+  }, [category, config.filterKey, config.filterValue]);
+
   return (
-    <div className="bg-slate-50 dark:bg-[#0f172a] min-h-[calc(100vh-80px)] py-10 px-4 transition-colors duration-300">
-      <Seo 
+    <div className="bg-slate-50 dark:bg-[#0f172a] min-h-[calc(100vh-80px)] py-8 sm:py-10 pb-16 px-4 transition-colors duration-300">
+      <Seo
         title={config.title}
         description={config.description}
         path={`/jobs/${category}`}
       />
 
       <div className="max-w-6xl mx-auto">
-        <Link to="/jobs" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600 mb-6 transition-colors">
+        <Link to="/jobs" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 px-3 py-2 -ml-3 min-h-[40px] rounded-xl hover:bg-white dark:hover:bg-slate-800/70 mb-4 sm:mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back to all jobs
         </Link>
 
         {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <div className="text-center max-w-3xl mx-auto space-y-2.5 sm:space-y-3 mb-8 sm:mb-12">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             {config.heading}
           </h1>
-          <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-lg">
             {config.introText}
           </p>
         </div>
 
         {/* Jobs List */}
         {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-slate-200 border-t-blue-600"></div>
-          </div>
+          <JobGridSkeleton count={6} />
         ) : jobs.length === 0 ? (
-          <div className="text-center py-16 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
+          <div className="text-center py-16 px-4 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
             <p className="text-slate-500 dark:text-slate-400 mb-4">No matching vacancies found for this category right now.</p>
-            <Link to="/jobs" className="btn-primary py-2 px-6 text-sm font-semibold inline-block">
+            <Link to="/jobs" className="btn-primary py-2.5 px-6 text-sm font-semibold inline-flex">
               Explore All Jobs
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
             {jobs.map((job) => (
-              <Link 
-                key={job.id} 
-                to={`/jobs/${job.id}`}
-                className="card p-6 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex flex-col justify-between hover:shadow-xl transition-all"
-              >
-                <div>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-700 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-center shrink-0">
-                      {getInitials(job.company) || 'C'}
-                    </div>
-                    <div>
-                      <h2 className="font-bold text-slate-900 dark:text-white text-base line-clamp-1">{job.title}</h2>
-                      <p className="text-xs text-slate-500 capitalize">{job.company}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mb-4">
-                    <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>
-                    <span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">{job.salary}</span>
-                  </div>
-
-                  {job.tags && (
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                      {job.tags.slice(0, 3).map((t, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center text-xs">
-                  <span className="text-slate-400">{job.type || 'Full-time'}</span>
-                  <span className="text-blue-600 dark:text-blue-400 font-bold">View Details →</span>
-                </div>
-              </Link>
+              <JobCard
+                key={job.id}
+                {...job}
+                applied={Object.prototype.hasOwnProperty.call(appliedJobStatuses, job.id)}
+                appStatus={appliedJobStatuses[job.id]}
+                onApply={handleApply}
+              />
             ))}
           </div>
         )}

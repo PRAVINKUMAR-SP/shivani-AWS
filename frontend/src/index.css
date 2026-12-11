@@ -3,27 +3,190 @@
 
 @custom-variant dark (&:is(.dark, .dark *));
 
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes routeEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    overscroll-behavior-y: none;
+  }
+
+  html,
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-[#0f172a] dark:text-slate-200 transition-colors duration-300;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-[#0f172a] dark:text-slate-200 transition-colors duration-200 antialiased;
     font-family: 'Inter', sans-serif;
+  }
+
+  /* Crisp minimal scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.45);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.65);
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgba(71, 85, 105, 0.65);
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 flex items-center justify-center hover:-translate-y-0.5 border-b-2 border-transparent active:translate-y-0 active:border-none;
+    @apply bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-3 px-6 min-h-[44px] rounded-xl shadow-md hover:shadow-lg transition-[transform,box-shadow,background-color] duration-200 ease-out flex items-center justify-center sm:hover:-translate-y-0.5 active:scale-[0.98] active:translate-y-0;
   }
+
+  /* Solid GPU-friendly card surface without scroll-janking backdrop blur on every list card */
   .card {
-    @apply bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] dark:shadow-none border border-slate-100/50 dark:border-slate-700 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:hover:shadow-lg dark:hover:shadow-black/50 hover:-translate-y-1 transition-all duration-300 overflow-hidden text-slate-900 dark:text-slate-100;
+    @apply bg-white dark:bg-slate-800 rounded-2xl shadow-[0_1px_4px_rgba(15,23,42,0.06)] dark:shadow-none border border-slate-200/80 dark:border-slate-700/80 hover:shadow-[0_10px_28px_-6px_rgba(15,23,42,0.1)] dark:hover:border-slate-600 sm:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out overflow-hidden text-slate-900 dark:text-slate-100;
   }
-  
-  /* Additional glass and modern effects */
+
+  /* Top header blur tuned for smooth 60fps fixed scrolling */
   .glass-header {
-    @apply bg-white/70 dark:bg-slate-900/80 backdrop-blur-lg border-b border-white/20 dark:border-slate-800 shadow-sm;
+    @apply bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 shadow-sm will-change-transform;
   }
-  
+
   .badge-premium {
     @apply bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/40 dark:to-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100/50 dark:border-indigo-700/50 shadow-sm px-3 py-1 rounded-full font-semibold text-xs tracking-wide uppercase;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 sm:py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-[border-color,background-color,box-shadow] duration-150 text-sm sm:text-base;
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-route-enter {
+  animation: routeEnter 0.18s ease-out backwards;
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drawer-portal {
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.3s;
+}
+
+.drawer-portal[data-open='true'] {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s linear 0s;
+}
+
+.Toastify__toast-container {
+  z-index: 200 !important;
+}
+
+@media (max-width: 639px) {
+  .Toastify__toast-container,
+  .Toastify__toast-container--top-right {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    padding: 0 !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  .Toastify__toast {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    border-radius: 14px !important;
+    margin: 0 0 8px 0 !important;
+    font-size: 0.875rem !important;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.22) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

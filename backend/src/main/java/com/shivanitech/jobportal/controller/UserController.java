@@ -20,7 +20,7 @@ public class UserController {
     @GetMapping("/profile")
     public ResponseEntity<?> getProfile(Principal principal) {
         if (principal == null) return ResponseEntity.status(401).body("Unauthorized");
-        User user = userRepository.findByEmail(principal.getName()).orElse(null);
+        User user = userRepository.findFirstByEmailIgnoreCase(principal.getName()).orElse(null);
         if (user == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(user);
     }
@@ -29,7 +29,7 @@ public class UserController {
     public ResponseEntity<?> updateProfile(@RequestBody ProfileUpdateRequest request, Principal principal) {
         if (principal == null) return ResponseEntity.status(401).body("Unauthorized");
         
-        User user = userRepository.findByEmail(principal.getName()).orElse(null);
+        User user = userRepository.findFirstByEmailIgnoreCase(principal.getName()).orElse(null);
         if (user == null) return ResponseEntity.notFound().build();
 
         if (request.getName() != null) user.setName(request.getName());

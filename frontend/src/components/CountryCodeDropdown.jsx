@@ -19,10 +19,10 @@ const CountryCodeDropdown = ({ value, onChange, className = '' }) => {
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`bg-transparent outline-none border-none text-slate-700 font-medium cursor-pointer ${className}`}
+      className={`bg-transparent outline-none border-none text-slate-700 dark:text-slate-200 font-medium cursor-pointer max-w-[110px] sm:max-w-none py-2.5 min-h-[42px] ${className}`}
     >
       {countryCodes.map((c) => (
-        <option key={c.code} value={c.code}>
+        <option key={c.code} value={c.code} className="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
           {c.code} ({c.country})
         </option>
       ))}
