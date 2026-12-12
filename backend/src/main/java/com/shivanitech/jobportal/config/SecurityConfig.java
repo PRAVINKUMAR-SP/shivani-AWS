@@ -6,6 +6,7 @@ import com.shivanitech.jobportal.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -68,9 +69,12 @@ public class SecurityConfig {
                 .requestMatchers("/api/jobs", "/api/jobs/**").permitAll()
                 .requestMatchers("/api/public/**").permitAll()
                 .requestMatchers("/api/contact").permitAll()
-                .requestMatchers("/api/uploads/**").permitAll()
+                .requestMatchers("/api/uploads/**", "/uploads/**").permitAll()
+                .requestMatchers("/api/app-version").permitAll()
                 .requestMatchers("/sitemap.xml", "/api/sitemap.xml").permitAll()
                 .requestMatchers("/error").permitAll()
+                .requestMatchers("/api/**").authenticated()
+                .requestMatchers(HttpMethod.GET, "/**").permitAll()
                 .anyRequest().authenticated()
             );
 

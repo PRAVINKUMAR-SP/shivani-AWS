@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/target
+**/.git
+.env
+backend/uploads
+uploads
+*.log

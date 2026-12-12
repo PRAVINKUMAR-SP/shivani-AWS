@@ -1,31 +1,18 @@
 package com.shivanitech.jobportal.model;
 
-import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDateTime;
 
-@Entity
 @Data
-@Table(name = "admin_mails")
+@NoArgsConstructor
+@AllArgsConstructor
 public class AdminMail {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(nullable = false)
     private String recipientEmail;
-
-    @Column(nullable = false)
     private String subject;
-
-    @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
-
-    private LocalDateTime sentAt;
-
-    @PrePersist
-    protected void onCreate() {
-        this.sentAt = LocalDateTime.now();
-    }
+    private LocalDateTime sentAt = LocalDateTime.now();
 }

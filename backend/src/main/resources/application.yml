@@ -1,20 +1,4 @@
-spring:
-  datasource:
-    url: jdbc:postgresql://shivanitech.cx6ewmcuqqso.ap-south-1.rds.amazonaws.com:5432/postgres?sslmode=verify-full&sslrootcert=./global-bundle.pem
-    username: shivani
-    password: shivani-db
-    driver-class-name: org.postgresql.Driver
-    hikari:
-      maximum-pool-size: 20
-      minimum-idle: 5
-  jpa:
-    hibernate:
-      ddl-auto: update
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
-    show-sql: true
+﻿spring:
   servlet:
     multipart:
       enabled: true
@@ -33,7 +17,7 @@ spring:
             enable: true
 
 server:
-  port: 8081
+  port: ${PORT:8081}
   compression:
     enabled: true
     mime-types: application/json,text/css,application/javascript,text/html,text/xml,text/plain
@@ -48,3 +32,7 @@ aws:
   secretKey: ${AWS_SECRET_ACCESS_KEY:}
   region: ${AWS_REGION:ap-south-1}
 
+
+mongodb:
+  uri: ${MONGODB_URI:}
+  database: ${MONGODB_DATABASE:Shivani-db}

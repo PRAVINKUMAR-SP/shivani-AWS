@@ -2,6 +2,7 @@
 target/
 *.jar
 *.war
+backend/src/main/resources/static/
 
 # Node
 node_modules/

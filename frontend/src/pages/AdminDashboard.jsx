@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Home, Users, Briefcase, FileText, MessageSquare, Settings, CheckCircle, Shield, Trash2, Download, Activity, Mail, Menu } from 'lucide-react';
+import { Home, Users, Briefcase, FileText, MessageSquare, Settings, CheckCircle, Shield, Trash2, Download, Activity, Mail, Menu, Database } from 'lucide-react';
 import CustomDropdown from '../components/CustomDropdown';
 import DashboardSidebar from '../components/DashboardSidebar';
 import { DashboardSkeleton } from '../components/PageLoader';
@@ -144,6 +144,8 @@ const AdminDashboard = () => {
   const [isSendingMail, setIsSendingMail] = useState(false);
   const [systemHealth, setSystemHealth] = useState(null);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [backupStatus, setBackupStatus] = useState(null);
+  const [isBackingUp, setIsBackingUp] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [userRoleFilter, setUserRoleFilter] = useState('All Roles');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -248,9 +250,15 @@ const AdminDashboard = () => {
 
   const fetchSystemSettings = useCallback(async () => {
     try {
-      const res = await axios.get('/api/admin/settings/health');
-      setSystemHealth(res.data);
-      setMaintenanceMode(res.data.maintenanceMode);
+      const [healthRes, backupRes] = await Promise.all([
+        axios.get('/api/admin/settings/health'),
+        axios.get('/api/admin/settings/backup-status').catch(() => ({ data: null }))
+      ]);
+      setSystemHealth(healthRes.data);
+      setMaintenanceMode(healthRes.data.maintenanceMode);
+      if (backupRes?.data) {
+        setBackupStatus(backupRes.data);
+      }
     } catch (err) {
       console.error("Error fetching system health:", err);
     }
@@ -354,6 +362,22 @@ const AdminDashboard = () => {
     } catch (err) {
       console.error("Error toggling maintenance mode:", err);
       toast.error("Failed to update maintenance mode");
+    }
+  };
+
+  const handleMongoBackup = async () => {
+    if (isBackingUp) return;
+    setIsBackingUp(true);
+    try {
+      const res = await axios.post('/api/admin/settings/backup-mongodb');
+      setBackupStatus(res.data);
+      const total = Object.values(res.data?.lastCounts || {}).reduce((acc, n) => acc + Number(n || 0), 0);
+      toast.success(`Backup completed to ${res.data?.database || 'Shivani-db'} (${total} records)!`);
+    } catch (err) {
+      const msg = err?.response?.data?.error || 'MongoDB backup failed. Check MONGODB_URI configuration.';
+      toast.error(msg);
+    } finally {
+      setIsBackingUp(false);
     }
   };
 
@@ -1101,6 +1125,44 @@ const AdminDashboard = () => {
                       </button>
                     </div>
                   </div>
+                </div>
+
+                {/* MongoDB Backup Panel */}
+                <div className="mt-6 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-4 sm:p-6 bg-slate-50 dark:bg-slate-900/50">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h3 className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                        <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        MongoDB Primary Database ({backupStatus?.database || 'Shivani-db'})
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Live MongoDB Atlas collections (User, jobs, applied_jobs, test-result, saved_jobs, notifications, contact_messages, admin_mails, invites).
+                      </p>
+                      {backupStatus?.lastBackupAt && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                          Last Checked: <span className="font-semibold text-slate-700 dark:text-slate-200">{new Date(backupStatus.lastBackupAt).toLocaleString()}</span> ({backupStatus.lastStatus})
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isBackingUp}
+                      onClick={handleMongoBackup}
+                      className="btn-primary py-2.5 px-5 text-sm shrink-0 w-full sm:w-auto disabled:opacity-60"
+                    >
+                      {isBackingUp ? 'Checking...' : 'Verify MongoDB & Refresh Counts'}
+                    </button>
+                  </div>
+                  {backupStatus?.lastCounts && Object.keys(backupStatus.lastCounts).length > 0 && (
+                    <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                      {Object.entries(backupStatus.lastCounts).map(([col, count]) => (
+                        <div key={col} className="bg-white dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold text-slate-600 dark:text-slate-300 truncate">{col}</span>
+                          <span className="font-bold text-blue-600 dark:text-blue-400">{count}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}

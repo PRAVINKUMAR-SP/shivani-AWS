@@ -129,7 +129,6 @@ public class AdminController {
     }
 
     @DeleteMapping("/users/{id}")
-    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> deleteUser(@PathVariable Long id) {
         Optional<User> userOpt = userRepository.findById(id);
         if (userOpt.isPresent()) {
