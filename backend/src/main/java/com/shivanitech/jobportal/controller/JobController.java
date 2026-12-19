@@ -9,6 +9,7 @@ import com.shivanitech.jobportal.repository.SavedJobRepository;
 import com.shivanitech.jobportal.repository.InviteRepository;
 import com.shivanitech.jobportal.model.SavedJob;
 import com.shivanitech.jobportal.model.Invite;
+import com.shivanitech.jobportal.service.AppNotificationService;
 import com.shivanitech.jobportal.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -43,6 +44,9 @@ public class JobController {
 
     @Autowired
     private EmailService emailService;
+
+    @Autowired(required = false)
+    private AppNotificationService appNotificationService;
 
     @GetMapping
     public List<Job> getAllJobs() {
@@ -94,7 +98,11 @@ public class JobController {
         
         job.setEmployer(employer);
         Job savedJob = jobRepository.save(job);
-        
+
+        if (appNotificationService != null) {
+            appNotificationService.notifyJobCreated(savedJob, employer);
+        }
+
         try {
             emailService.sendJobPostedEmail(employer.getEmail(), savedJob.getTitle());
         } catch (Exception e) {

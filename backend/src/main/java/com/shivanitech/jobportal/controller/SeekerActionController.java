@@ -32,7 +32,7 @@ public class SeekerActionController {
 
     private User getSeeker(Principal principal) {
         if (principal == null) return null;
-        User user = userRepository.findByEmail(principal.getName()).orElse(null);
+        User user = userRepository.findFirstByEmailIgnoreCase(principal.getName()).orElse(null);
         if (user != null && (user.getRole().name().equals("SEEKER") || user.getRole().name().equals("ADMIN"))) {
             return user;
         }
@@ -129,6 +129,21 @@ public class SeekerActionController {
             }
         }
         return ResponseEntity.notFound().build();
+    }
+
+    @PutMapping("/notifications/read-all")
+    public ResponseEntity<?> markAllNotificationsAsRead(Principal principal) {
+        User seeker = getSeeker(principal);
+        if (seeker == null) return ResponseEntity.status(401).build();
+
+        List<Notification> list = notificationRepository.findByUserOrderByCreatedAtDesc(seeker);
+        for (Notification n : list) {
+            if (!n.isRead()) {
+                n.setRead(true);
+                notificationRepository.save(n);
+            }
+        }
+        return ResponseEntity.ok(list);
     }
 
 }

@@ -6,6 +6,7 @@ import com.shivanitech.jobportal.model.User;
 import com.shivanitech.jobportal.repository.ApplicationRepository;
 import com.shivanitech.jobportal.repository.JobRepository;
 import com.shivanitech.jobportal.repository.UserRepository;
+import com.shivanitech.jobportal.service.AppNotificationService;
 import com.shivanitech.jobportal.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +32,9 @@ public class ApplicationController {
     @Autowired
     private EmailService emailService;
 
+    @Autowired(required = false)
+    private AppNotificationService appNotificationService;
+
     @PostMapping("/{jobId}")
     public ResponseEntity<?> applyForJob(@PathVariable Long jobId, Principal principal) {
         if (principal == null) return ResponseEntity.status(401).body("Unauthorized");
@@ -50,9 +54,13 @@ public class ApplicationController {
         Application application = new Application();
         application.setJob(job);
         application.setSeeker(seeker);
-        
-        applicationRepository.save(application);
-        
+
+        Application savedApp = applicationRepository.save(application);
+
+        if (appNotificationService != null) {
+            appNotificationService.notifyApplicationCreated(savedApp);
+        }
+
         try {
             emailService.sendJobAppliedEmail(seeker.getEmail(), job.getTitle());
             if (job.getEmployer() != null && job.getEmployer().getEmail() != null) {
@@ -105,7 +113,11 @@ public class ApplicationController {
         }
 
         application.setStatus(status);
-        applicationRepository.save(application);
+        Application updatedApp = applicationRepository.save(application);
+
+        if (appNotificationService != null) {
+            appNotificationService.notifyApplicationStatusChanged(updatedApp, status, user);
+        }
 
         try {
             emailService.sendApplicationStatusUpdateEmail(application.getSeeker().getEmail(), application.getJob().getTitle(), status);

@@ -85,8 +85,13 @@ public class NotificationRepository {
         for (Document doc : docs) {
             Notification n = new Notification();
             n.setId(MongoCodec.toLong(doc, "_id"));
+            n.setTitle(doc.getString("title"));
             n.setMessage(doc.getString("message"));
             n.setType(doc.getString("type"));
+            n.setJobId(MongoCodec.toLong(doc, "jobId"));
+            n.setApplicationId(MongoCodec.toLong(doc, "applicationId"));
+            n.setTargetScreen(doc.getString("targetScreen"));
+            n.setSoundKey(doc.getString("soundKey"));
             n.setRead(Boolean.TRUE.equals(MongoCodec.toBoolean(doc, "isRead", Boolean.FALSE)));
             n.setCreatedAt(MongoCodec.toLocalDateTime(doc, "createdAt"));
             Long uid = MongoCodec.toLong(doc, "userId");
@@ -102,8 +107,13 @@ public class NotificationRepository {
                 .append("sqlId", n.getId())
                 .append("userId", u != null ? u.getId() : null)
                 .append("userEmail", u != null ? u.getEmail() : null)
+                .append("title", n.getTitle())
                 .append("message", n.getMessage())
                 .append("type", n.getType())
+                .append("jobId", n.getJobId())
+                .append("applicationId", n.getApplicationId())
+                .append("targetScreen", n.getTargetScreen())
+                .append("soundKey", n.getSoundKey())
                 .append("isRead", n.isRead())
                 .append("createdAt", MongoCodec.formatDateTime(n.getCreatedAt()));
     }

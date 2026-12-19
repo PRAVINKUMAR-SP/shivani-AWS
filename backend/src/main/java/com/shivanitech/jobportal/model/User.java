@@ -33,5 +33,6 @@ public class User {
     private String department;
     private String cgpa;
     private String aboutMe;
+    private String fcmToken;
     private LocalDateTime createdAt = LocalDateTime.now();
 }

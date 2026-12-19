@@ -128,6 +128,7 @@ public class UserRepository {
                 .append("department", u.getDepartment())
                 .append("cgpa", u.getCgpa())
                 .append("aboutMe", u.getAboutMe())
+                .append("fcmToken", u.getFcmToken())
                 .append("createdAt", MongoCodec.formatDateTime(u.getCreatedAt()));
     }
 
@@ -161,6 +162,7 @@ public class UserRepository {
         u.setDepartment(doc.getString("department"));
         u.setCgpa(doc.getString("cgpa"));
         u.setAboutMe(doc.getString("aboutMe"));
+        u.setFcmToken(doc.getString("fcmToken"));
         u.setCreatedAt(MongoCodec.toLocalDateTime(doc, "createdAt"));
         return u;
     }

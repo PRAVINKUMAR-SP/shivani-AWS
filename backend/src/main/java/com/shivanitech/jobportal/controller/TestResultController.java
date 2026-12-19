@@ -4,6 +4,7 @@ import com.shivanitech.jobportal.model.TestResult;
 import com.shivanitech.jobportal.model.User;
 import com.shivanitech.jobportal.repository.TestResultRepository;
 import com.shivanitech.jobportal.repository.UserRepository;
+import com.shivanitech.jobportal.service.AppNotificationService;
 import com.shivanitech.jobportal.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,9 @@ public class TestResultController {
     @Autowired
     private EmailService emailService;
 
+    @Autowired(required = false)
+    private AppNotificationService appNotificationService;
+
     @PostMapping("/submit")
     public ResponseEntity<?> submitResult(@RequestBody Map<String, Object> payload, Principal principal) {
         if (principal == null) return ResponseEntity.status(401).body("Unauthorized");
@@ -38,8 +42,12 @@ public class TestResultController {
         result.setScore(Integer.parseInt(payload.get("score").toString()));
         result.setTotalQuestions(Integer.parseInt(payload.get("totalQuestions").toString()));
         if(payload.containsKey("testTitle")) result.setTestTitle(payload.get("testTitle").toString());
-        testResultRepository.save(result);
-        
+        TestResult savedResult = testResultRepository.save(result);
+
+        if (appNotificationService != null) {
+            appNotificationService.notifyTestCompleted(userOpt.get(), savedResult);
+        }
+
         try {
             String scoreText = payload.get("score") + "/" + payload.get("totalQuestions");
             String title = payload.containsKey("testTitle") ? payload.get("testTitle").toString() : "Technical Assessment";

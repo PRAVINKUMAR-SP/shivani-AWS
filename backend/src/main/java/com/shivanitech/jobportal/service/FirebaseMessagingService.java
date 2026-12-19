@@ -1,5 +1,8 @@
 package com.shivanitech.jobportal.service;
 
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.messaging.AndroidConfig;
+import com.google.firebase.messaging.AndroidNotification;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.FirebaseMessagingException;
 import com.google.firebase.messaging.Message;
@@ -13,39 +16,63 @@ public class FirebaseMessagingService {
 
     /**
      * Send a push notification to a specific device token.
-     * @param targetToken The FCM token of the device.
-     * @param title The title of the notification.
-     * @param body The body text of the notification.
-     * @param data Optional extra data (key-value pairs) for deep linking, etc.
-     * @return The message ID if successful.
      */
     public String sendPushNotification(String targetToken, String title, String body, Map<String, String> data) {
-        // Create the notification block (REQUIRED for background system tray popups)
+        return sendPushNotification(targetToken, title, body, "shivani_ch_jobs_v1", "shivani_job_alert", data);
+    }
+
+    /**
+     * Send a push notification with an Android notification channel and distinct sound resource.
+     */
+    public String sendPushNotification(
+            String targetToken,
+            String title,
+            String body,
+            String channelId,
+            String soundName,
+            Map<String, String> data
+    ) {
+        if (targetToken == null || targetToken.trim().isEmpty()) {
+            return null;
+        }
+        if (FirebaseApp.getApps().isEmpty()) {
+            return null;
+        }
+
         Notification notification = Notification.builder()
                 .setTitle(title)
                 .setBody(body)
                 .build();
 
-        // Build the message
-        Message.Builder messageBuilder = Message.builder()
-                .setToken(targetToken)
-                .setNotification(notification);
+        AndroidNotification.Builder androidNotifBuilder = AndroidNotification.builder()
+                .setTitle(title)
+                .setBody(body);
 
-        // Add any extra data payloads if provided
+        if (channelId != null && !channelId.isBlank()) {
+            androidNotifBuilder.setChannelId(channelId);
+        }
+        if (soundName != null && !soundName.isBlank()) {
+            androidNotifBuilder.setSound(soundName);
+        }
+
+        AndroidConfig androidConfig = AndroidConfig.builder()
+                .setPriority(AndroidConfig.Priority.HIGH)
+                .setNotification(androidNotifBuilder.build())
+                .build();
+
+        Message.Builder messageBuilder = Message.builder()
+                .setToken(targetToken.trim())
+                .setNotification(notification)
+                .setAndroidConfig(androidConfig);
+
         if (data != null && !data.isEmpty()) {
             messageBuilder.putAllData(data);
         }
 
-        Message message = messageBuilder.build();
-
         try {
-            // Send the message using FirebaseMessaging
-            String response = FirebaseMessaging.getInstance().send(message);
-            System.out.println("Successfully sent message: " + response);
-            return response;
-        } catch (FirebaseMessagingException e) {
+            return FirebaseMessaging.getInstance().send(messageBuilder.build());
+        } catch (FirebaseMessagingException | IllegalStateException e) {
             System.err.println("Error sending Firebase message: " + e.getMessage());
-            e.printStackTrace();
             return null;
         }
     }

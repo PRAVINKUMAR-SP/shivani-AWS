@@ -32,21 +32,22 @@ public class UserController {
         User user = userRepository.findFirstByEmailIgnoreCase(principal.getName()).orElse(null);
         if (user == null) return ResponseEntity.notFound().build();
 
-        if (request.getName() != null) user.setName(request.getName());
-        if (request.getPhoneNo() != null) user.setPhoneNo(request.getPhoneNo());
-        if (request.getResumeUrl() != null) user.setResumeUrl(request.getResumeUrl());
-        if (request.getProfilePicUrl() != null) user.setProfilePicUrl(request.getProfilePicUrl());
-        if (request.getCompanyName() != null) user.setCompanyName(request.getCompanyName());
-        if (request.getCompanyDescription() != null) user.setCompanyDescription(request.getCompanyDescription());
-        if (request.getSkills() != null) user.setSkills(request.getSkills());
-        if (request.getJobRole() != null) user.setJobRole(request.getJobRole());
-        if (request.getLocation() != null) user.setLocation(request.getLocation());
-        if (request.getCollegeName() != null) user.setCollegeName(request.getCollegeName());
-        if (request.getCourse() != null) user.setCourse(request.getCourse());
-        if (request.getDepartment() != null) user.setDepartment(request.getDepartment());
-        if (request.getCgpa() != null) user.setCgpa(request.getCgpa());
-        if (request.getAboutMe() != null) user.setAboutMe(request.getAboutMe());
-        if (request.getPhoneNo() != null) user.setPhoneNo(request.getPhoneNo());
+        if (request.getName() != null && !request.getName().trim().isEmpty()) {
+            user.setName(request.getName().trim());
+        }
+        if (request.getPhoneNo() != null) user.setPhoneNo(request.getPhoneNo().trim());
+        if (request.getResumeUrl() != null) user.setResumeUrl(request.getResumeUrl().trim());
+        if (request.getProfilePicUrl() != null) user.setProfilePicUrl(request.getProfilePicUrl().trim());
+        if (request.getCompanyName() != null) user.setCompanyName(request.getCompanyName().trim());
+        if (request.getCompanyDescription() != null) user.setCompanyDescription(request.getCompanyDescription().trim());
+        if (request.getSkills() != null) user.setSkills(request.getSkills().trim());
+        if (request.getJobRole() != null) user.setJobRole(request.getJobRole().trim());
+        if (request.getLocation() != null) user.setLocation(request.getLocation().trim());
+        if (request.getCollegeName() != null) user.setCollegeName(request.getCollegeName().trim());
+        if (request.getCourse() != null) user.setCourse(request.getCourse().trim());
+        if (request.getDepartment() != null) user.setDepartment(request.getDepartment().trim());
+        if (request.getCgpa() != null) user.setCgpa(request.getCgpa().trim());
+        if (request.getAboutMe() != null) user.setAboutMe(request.getAboutMe().trim());
 
         userRepository.save(user);
         return ResponseEntity.ok(user);

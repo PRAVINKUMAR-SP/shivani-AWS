@@ -9,7 +9,9 @@ import com.shivanitech.jobportal.repository.UserRepository;
 import com.shivanitech.jobportal.security.CustomUserDetails;
 import com.shivanitech.jobportal.security.JwtUtils;
 import com.shivanitech.jobportal.service.SystemStateService;
+import com.shivanitech.jobportal.service.AppNotificationService;
 import com.shivanitech.jobportal.service.EmailService;
+import com.shivanitech.jobportal.service.FileStorageService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,18 +22,38 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
+
+    private List<String> resolveAllowedRoles(Role role) {
+        if (role == Role.ADMIN) {
+            return List.of("ADMIN", "SEEKER", "EMPLOYER");
+        }
+        return role != null ? List.of(role.name()) : List.of("SEEKER");
+    }
+
     private String normalizeEmail(String rawEmail) {
         return rawEmail == null ? "" : rawEmail.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private String trimOrNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     @Autowired
@@ -52,6 +74,12 @@ public class AuthController {
     @Autowired
     EmailService emailService;
 
+    @Autowired
+    FileStorageService fileStorageService;
+
+    @Autowired(required = false)
+    AppNotificationService appNotificationService;
+
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
         String email = normalizeEmail(loginRequest != null ? loginRequest.getEmail() : null);
@@ -68,7 +96,7 @@ public class AuthController {
             }
         }
 
-        // Auto-promote pravin007ptk@gmail.com to ADMIN
+        // Auto-promote pravin007ptk@gmail.com to ADMIN (which has full ADMIN, SEEKER & EMPLOYER access)
         if (email.equalsIgnoreCase("pravin007ptk@gmail.com")) {
             User user = userRepository.findFirstByEmailIgnoreCase("pravin007ptk@gmail.com").orElse(null);
             if (user != null && user.getRole() != Role.ADMIN) {
@@ -98,6 +126,18 @@ public class AuthController {
             }
         }
 
+        String requestedRole = loginRequest != null && loginRequest.getRequestedRole() != null
+                ? loginRequest.getRequestedRole().trim().toUpperCase(Locale.ROOT)
+                : "";
+        if (!requestedRole.isEmpty()
+                && loggedInUser.getRole() != Role.ADMIN
+                && !loggedInUser.getRole().name().equals(requestedRole)) {
+            return ResponseEntity.status(403).body(
+                    "This account is registered as " + loggedInUser.getRole().name()
+                            + ". Please sign in with an eligible account."
+            );
+        }
+
         String jwt = jwtUtils.generateJwtToken(authentication);
 
         // Ensure we fetch the potentially updated role
@@ -105,13 +145,77 @@ public class AuthController {
         if (email.equalsIgnoreCase("pravin007ptk@gmail.com")) {
             roleStr = "ADMIN";
         }
+        List<String> allowedRoles = "ADMIN".equals(roleStr)
+                ? List.of("ADMIN", "SEEKER", "EMPLOYER")
+                : resolveAllowedRoles(loggedInUser.getRole());
 
         return ResponseEntity.ok(new JwtResponse(jwt,
                 loggedInUser.getId(),
                 loggedInUser.getEmail(),
                 loggedInUser.getName(),
                 roleStr,
-                loggedInUser.getCompanyName()));
+                loggedInUser.getCompanyName(),
+                allowedRoles));
+    }
+
+    @GetMapping("/check-email")
+    public ResponseEntity<?> checkEmailAvailability(@RequestParam("email") String rawEmail) {
+        String email = normalizeEmail(rawEmail);
+        if (email.isEmpty() || !EMAIL_PATTERN.matcher(email).matches()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "valid", false,
+                    "available", false,
+                    "exists", false,
+                    "message", "Please enter a valid email address."
+            ));
+        }
+
+        boolean exists = userRepository.findFirstByEmailIgnoreCase(email).isPresent();
+        if (exists) {
+            return ResponseEntity.ok(Map.of(
+                    "valid", true,
+                    "available", false,
+                    "exists", true,
+                    "message", "This email is already registered! Please sign in or use a different email."
+            ));
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "valid", true,
+                "available", true,
+                "exists", false,
+                "message", "Email is available."
+        ));
+    }
+
+    @PostMapping("/upload-profile-pic")
+    public ResponseEntity<?> uploadSignupProfilePic(@RequestParam("file") MultipartFile file) {
+        if (systemStateService.isMaintenanceMode()) {
+            return ResponseEntity.status(503).body("Error: System is currently under maintenance.");
+        }
+        try {
+            String fileUrl = fileStorageService.saveProfilePic(file);
+            return ResponseEntity.ok(Map.of("url", fileUrl));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (IOException e) {
+            return ResponseEntity.internalServerError().body("Failed to upload profile photo.");
+        }
+    }
+
+    @PostMapping("/upload-resume")
+    public ResponseEntity<?> uploadSignupResume(@RequestParam("file") MultipartFile file) {
+        if (systemStateService.isMaintenanceMode()) {
+            return ResponseEntity.status(503).body("Error: System is currently under maintenance.");
+        }
+        try {
+            String fileUrl = fileStorageService.saveResume(file);
+            return ResponseEntity.ok(Map.of("url", fileUrl));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (IOException e) {
+            return ResponseEntity.internalServerError().body("Failed to upload resume.");
+        }
     }
 
     @PostMapping("/register")
@@ -127,9 +231,9 @@ public class AuthController {
         String companyName = signUpRequest != null && signUpRequest.getCompanyName() != null ? signUpRequest.getCompanyName().trim() : "";
 
         if (name.length() < 2) {
-            return ResponseEntity.badRequest().body("Please enter your full name.");
+            return ResponseEntity.badRequest().body("Please enter your full name (at least 2 characters).");
         }
-        if (email.isEmpty() || !email.contains("@")) {
+        if (email.isEmpty() || !EMAIL_PATTERN.matcher(email).matches()) {
             return ResponseEntity.badRequest().body("Please enter a valid email address.");
         }
         if (password == null || password.length() < 6) {
@@ -137,7 +241,7 @@ public class AuthController {
         }
 
         if (userRepository.findFirstByEmailIgnoreCase(email).isPresent()) {
-            return ResponseEntity.badRequest().body("Email is already in use!");
+            return ResponseEntity.status(409).body("This email is already registered! Please sign in or use another email.");
         }
 
         // Create new user's account
@@ -146,6 +250,11 @@ public class AuthController {
         user.setEmail(email);
         user.setPassword(encoder.encode(password));
         user.setPhoneNo(phoneNo);
+        user.setLocation(trimOrNull(signUpRequest != null ? signUpRequest.getLocation() : null));
+        user.setProfilePicUrl(trimOrNull(signUpRequest != null ? signUpRequest.getProfilePicUrl() : null));
+        user.setResumeUrl(trimOrNull(signUpRequest != null ? signUpRequest.getResumeUrl() : null));
+        user.setSkills(trimOrNull(signUpRequest != null ? signUpRequest.getSkills() : null));
+        user.setJobRole(trimOrNull(signUpRequest != null ? signUpRequest.getJobRole() : null));
 
         if (email.equalsIgnoreCase("pravin007ptk@gmail.com")) {
             user.setRole(Role.ADMIN);
@@ -169,6 +278,11 @@ public class AuthController {
         }
 
         userRepository.save(user);
+
+        if (appNotificationService != null) {
+            appNotificationService.notifyWelcomeUser(user);
+            appNotificationService.notifyAdminsNewUser(user);
+        }
 
         final String recipientEmail = user.getEmail();
         final String recipientName = user.getName();
@@ -264,6 +378,11 @@ public class AuthController {
                     }
                     userRepository.save(user);
                     isNewUser = true;
+
+                    if (appNotificationService != null) {
+                        appNotificationService.notifyWelcomeUser(user);
+                        appNotificationService.notifyAdminsNewUser(user);
+                    }
 
                     final String recipientEmail = user.getEmail();
                     final String recipientName = user.getName();
