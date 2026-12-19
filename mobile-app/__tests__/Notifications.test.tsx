@@ -23,6 +23,9 @@ jest.mock('@react-navigation/native', () => {
       navigate: (...args: unknown[]) => mockNavigate(...args),
       goBack: () => mockGoBack(),
     }),
+    useFocusEffect: (cb: () => void) => {
+      ReactMock.useEffect(() => cb(), [cb]);
+    },
   };
 });
 
@@ -44,14 +47,16 @@ jest.mock('../src/context/AuthContext', () => ({
   }),
 }));
 
+const mockToast = {
+  success: jest.fn(),
+  error: jest.fn(),
+  info: jest.fn(),
+  warning: jest.fn(),
+  showToast: jest.fn(),
+};
+
 jest.mock('../src/context/ToastContext', () => ({
-  useToast: () => ({
-    success: jest.fn(),
-    error: jest.fn(),
-    info: jest.fn(),
-    warning: jest.fn(),
-    showToast: jest.fn(),
-  }),
+  useToast: () => mockToast,
 }));
 
 jest.mock('../src/config/api', () => ({

@@ -11,6 +11,7 @@ import { JobDetailsSkeleton } from '../components/PageLoader';
 import { getInitials, resolveAssetUrl } from '../utils/helpers';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
+import { subscribeLiveSync } from '../utils/liveSync';
 
 export default function JobDetails({ onLoginClick }) {
   const { id } = useParams();
@@ -27,43 +28,49 @@ export default function JobDetails({ onLoginClick }) {
 
   useEffect(() => {
     if (!numericId) return;
-    const fetchJobDetails = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await axios.get(`/api/jobs/${numericId}`);
-        setJob(res.data);
+    let active = true;
+    const isSeeker = Boolean(user && (user.role === 'SEEKER' || user.role === 'ADMIN'));
 
-        try {
-          const allRes = await axios.get('/api/jobs');
-          const others = (allRes.data || []).filter(j => j.id !== Number(numericId)).slice(0, 3);
-          setRelatedJobs(others);
-        } catch (e) {
-          console.error('Failed to load related jobs', e);
+    const fetchAll = async (silent = false) => {
+      try {
+        if (!silent) {
+          setLoading(true);
+          setError(null);
+        }
+        const [detailRes, allRes, appsRes, savedRes] = await Promise.all([
+          axios.get(`/api/jobs/${numericId}`),
+          axios.get('/api/jobs').catch(() => ({ data: [] })),
+          isSeeker ? axios.get('/api/applications/seeker').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+          isSeeker ? axios.get('/api/seeker/saved-jobs').catch(() => ({ data: [] })) : Promise.resolve({ data: [] })
+        ]);
+        if (!active) return;
+        setJob(detailRes.data);
+        setRelatedJobs((allRes.data || []).filter(j => j.id !== Number(numericId)).slice(0, 3));
+        if (isSeeker) {
+          setHasApplied((appsRes.data || []).some(app => app.job?.id === Number(numericId)));
+          setIsSaved((savedRes.data || []).some(sj => sj.job?.id === Number(numericId)));
+        } else {
+          setHasApplied(false);
+          setIsSaved(false);
         }
       } catch (err) {
-        console.error('Error fetching job details', err);
-        setError('This job posting could not be found or has expired.');
+        if (active && !silent) {
+          console.error('Error fetching job details', err);
+          setError('This job posting could not be found or has expired.');
+        }
       } finally {
-        setLoading(false);
+        if (active && !silent) {
+          setLoading(false);
+        }
       }
     };
-    fetchJobDetails();
-  }, [numericId]);
 
-  useEffect(() => {
-    if (!numericId || !user || (user.role !== 'SEEKER' && user.role !== 'ADMIN')) {
-      setHasApplied(false);
-      setIsSaved(false);
-      return;
-    }
-    axios.get('/api/applications/seeker')
-      .then(res => setHasApplied((res.data || []).some(app => app.job?.id === Number(numericId))))
-      .catch(() => {});
-
-    axios.get('/api/seeker/saved-jobs')
-      .then(res => setIsSaved((res.data || []).some(sj => sj.job?.id === Number(numericId))))
-      .catch(() => {});
+    fetchAll(false);
+    const unsub = subscribeLiveSync(() => fetchAll(true), { intervalMs: 25000, minGapMs: 1200 });
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [numericId, user]);
 
   const handleApply = async () => {

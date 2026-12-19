@@ -37,7 +37,9 @@ public class JobSeekerController {
 
         List<Application> apps = applicationRepository.findBySeekerId(seeker.getId());
         long appliedCount = apps.size();
-        long shortlistedCount = apps.stream().filter(a -> "ACCEPTED".equalsIgnoreCase(a.getStatus())).count();
+        long shortlistedCount = apps.stream()
+                .filter(a -> "SHORTLISTED".equalsIgnoreCase(a.getStatus()) || "ACCEPTED".equalsIgnoreCase(a.getStatus()))
+                .count();
 
         List<Job> allJobs = jobRepository.findAll();
         long matchingCount = 0;

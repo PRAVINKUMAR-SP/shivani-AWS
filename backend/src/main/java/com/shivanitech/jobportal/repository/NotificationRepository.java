@@ -3,6 +3,7 @@ package com.shivanitech.jobportal.repository;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.ReplaceOptions;
+import com.mongodb.client.model.Sorts;
 import com.shivanitech.jobportal.model.Notification;
 import com.shivanitech.jobportal.model.User;
 import com.shivanitech.jobportal.service.MongoDatabaseService;
@@ -55,11 +56,11 @@ public class NotificationRepository {
 
     public List<Notification> findByUserOrderByCreatedAtDesc(User user) {
         if (user == null || user.getId() == null) return Collections.emptyList();
-        List<Notification> list = findWithFilter(Filters.eq("userId", user.getId()));
-        list.sort(Comparator.comparing(
-                Notification::getCreatedAt,
-                Comparator.nullsLast(Comparator.reverseOrder())
-        ));
+        List<Notification> list = new ArrayList<>();
+        for (Document doc : col().find(Filters.eq("userId", user.getId()))
+                .sort(Sorts.descending("createdAt", "_id"))) {
+            list.add(mapDocument(doc, user));
+        }
         return list;
     }
 
@@ -83,22 +84,27 @@ public class NotificationRepository {
 
         List<Notification> list = new ArrayList<>(docs.size());
         for (Document doc : docs) {
-            Notification n = new Notification();
-            n.setId(MongoCodec.toLong(doc, "_id"));
-            n.setTitle(doc.getString("title"));
-            n.setMessage(doc.getString("message"));
-            n.setType(doc.getString("type"));
-            n.setJobId(MongoCodec.toLong(doc, "jobId"));
-            n.setApplicationId(MongoCodec.toLong(doc, "applicationId"));
-            n.setTargetScreen(doc.getString("targetScreen"));
-            n.setSoundKey(doc.getString("soundKey"));
-            n.setRead(Boolean.TRUE.equals(MongoCodec.toBoolean(doc, "isRead", Boolean.FALSE)));
-            n.setCreatedAt(MongoCodec.toLocalDateTime(doc, "createdAt"));
             Long uid = MongoCodec.toLong(doc, "userId");
-            if (uid != null) n.setUser(users.get(uid));
-            list.add(n);
+            User owner = uid != null ? users.get(uid) : null;
+            list.add(mapDocument(doc, owner));
         }
         return list;
+    }
+
+    private Notification mapDocument(Document doc, User owner) {
+        Notification n = new Notification();
+        n.setId(MongoCodec.toLong(doc, "_id"));
+        n.setTitle(doc.getString("title"));
+        n.setMessage(doc.getString("message"));
+        n.setType(doc.getString("type"));
+        n.setJobId(MongoCodec.toLong(doc, "jobId"));
+        n.setApplicationId(MongoCodec.toLong(doc, "applicationId"));
+        n.setTargetScreen(doc.getString("targetScreen"));
+        n.setSoundKey(doc.getString("soundKey"));
+        n.setRead(Boolean.TRUE.equals(MongoCodec.toBoolean(doc, "isRead", Boolean.FALSE)));
+        n.setCreatedAt(MongoCodec.toLocalDateTime(doc, "createdAt"));
+        n.setUser(owner);
+        return n;
     }
 
     private Document toDocument(Notification n) {

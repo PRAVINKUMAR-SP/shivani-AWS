@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FileText, MapPin, Mail, Check, X } from 'lucide-react-native';
 import { apiClient } from '../../config/api';
@@ -20,6 +20,7 @@ import { getStatusStyle } from '../../theme/colors';
 import { AppHeader } from '../../components/AppHeader';
 import { JobCard } from '../../components/JobCard';
 import { EmptyState } from '../../components/FormPrimitives';
+import { emitDataSync, subscribeDataSync } from '../../utils/dataSync';
 import { formatPostedDate, getInitials, resolveAssetUrl } from '../../utils/helpers';
 import { RootStackParamList } from '../../navigation/types';
 
@@ -35,6 +36,7 @@ export const SeekerApplicationsScreen: React.FC = () => {
   const [invites, setInvites] = useState<Invite[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const loadedOnceRef = useRef(false);
 
   const loadData = useCallback(async () => {
     try {
@@ -44,6 +46,7 @@ export const SeekerApplicationsScreen: React.FC = () => {
       ]);
       setApplications(Array.isArray(appsRes.data) ? appsRes.data : []);
       setInvites(Array.isArray(invRes.data) ? invRes.data : []);
+      loadedOnceRef.current = true;
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -52,11 +55,23 @@ export const SeekerApplicationsScreen: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    return subscribeDataSync(['applications', 'all'], () => {
+      loadData();
+    });
   }, [loadData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (loadedOnceRef.current) {
+        loadData();
+      }
+    }, [loadData])
+  );
 
   const handleInviteResponse = async (inviteId: number, status: 'ACCEPTED' | 'DECLINED') => {
     try {
       await apiClient.post(`/api/seeker/invites/${inviteId}/status?status=${status}`);
+      emitDataSync('applications', 'notifications');
       toast.success(`Invite ${status.toLowerCase()}`);
       loadData();
     } catch {

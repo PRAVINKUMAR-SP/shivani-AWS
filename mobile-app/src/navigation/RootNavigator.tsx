@@ -27,6 +27,7 @@ import {
   subscribeNotificationClicks,
   syncForegroundNotifications,
 } from '../utils/notifications';
+import { emitDataSync } from '../utils/dataSync';
 import { RootStackParamList } from './types';
 
 // Screens
@@ -227,6 +228,7 @@ export const RootNavigator: React.FC = () => {
 
     const appStateSub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
+        emitDataSync('all');
         syncForegroundNotifications(user).catch(() => {});
       }
     });

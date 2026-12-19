@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { AppHeader } from '../../components/AppHeader';
 import { InputField, PrimaryButton } from '../../components/FormPrimitives';
+import { emitDataSync } from '../../utils/dataSync';
 import { extractErrorMessage, getInitials, resolveAssetUrl } from '../../utils/helpers';
 import { pickAndUploadProfilePhoto, pickAndUploadResume } from '../../utils/uploads';
 
@@ -79,6 +80,7 @@ export const EditSeekerProfileScreen: React.FC = () => {
         const nextUrl = res.url;
         setProfile((p) => ({ ...p, profilePicUrl: nextUrl }));
         await apiClient.put('/api/users/profile', { profilePicUrl: nextUrl }).catch(() => {});
+        emitDataSync('profile');
         toast.success('Profile picture uploaded and saved!');
       }
     } catch (err) {
@@ -96,6 +98,7 @@ export const EditSeekerProfileScreen: React.FC = () => {
         const nextUrl = res.url;
         setProfile((p) => ({ ...p, resumeUrl: nextUrl }));
         await apiClient.put('/api/users/profile', { resumeUrl: nextUrl }).catch(() => {});
+        emitDataSync('profile');
         toast.success('Resume uploaded and saved!');
       }
     } catch (err) {
@@ -114,6 +117,7 @@ export const EditSeekerProfileScreen: React.FC = () => {
     try {
       await apiClient.put('/api/users/profile', profile);
       updateLocalUser({ name: profile.name.trim() });
+      emitDataSync('profile');
       toast.success('Profile updated successfully!');
       navigation.goBack();
     } catch (err) {

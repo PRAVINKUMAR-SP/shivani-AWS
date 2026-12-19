@@ -147,10 +147,13 @@ public class MongoDatabaseService {
             createIndexSafe(db, "jobs", Indexes.ascending("employerId"), new IndexOptions().name("idx_jobs_employer"));
             createIndexSafe(db, "applied_jobs", Indexes.ascending("seekerId"), new IndexOptions().name("idx_apps_seeker"));
             createIndexSafe(db, "applied_jobs", Indexes.ascending("jobId"), new IndexOptions().name("idx_apps_job"));
+            createIndexSafe(db, "applied_jobs", Indexes.compoundIndex(Indexes.ascending("seekerId"), Indexes.ascending("jobId")), new IndexOptions().name("idx_apps_seeker_job"));
             createIndexSafe(db, "test-result", Indexes.ascending("userId"), new IndexOptions().name("idx_test_user"));
             createIndexSafe(db, "saved_jobs", Indexes.ascending("seekerId"), new IndexOptions().name("idx_saved_seeker"));
             createIndexSafe(db, "saved_jobs", Indexes.ascending("jobId"), new IndexOptions().name("idx_saved_job"));
+            createIndexSafe(db, "saved_jobs", Indexes.compoundIndex(Indexes.ascending("seekerId"), Indexes.ascending("jobId")), new IndexOptions().name("idx_saved_seeker_job"));
             createIndexSafe(db, "notifications", Indexes.ascending("userId"), new IndexOptions().name("idx_notif_user"));
+            createIndexSafe(db, "notifications", Indexes.compoundIndex(Indexes.ascending("userId"), Indexes.descending("createdAt")), new IndexOptions().name("idx_notif_user_created"));
             createIndexSafe(db, "invites", Indexes.ascending("seekerId"), new IndexOptions().name("idx_invites_seeker"));
             createIndexSafe(db, "invites", Indexes.ascending("employerId"), new IndexOptions().name("idx_invites_employer"));
             createIndexSafe(db, "invites", Indexes.ascending("jobId"), new IndexOptions().name("idx_invites_job"));

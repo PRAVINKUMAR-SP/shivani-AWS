@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   Search,
@@ -42,6 +42,7 @@ import { useToast } from '../../context/ToastContext';
 import { AppHeader } from '../../components/AppHeader';
 import { JobCard } from '../../components/JobCard';
 import { PrimaryButton } from '../../components/FormPrimitives';
+import { subscribeDataSync } from '../../utils/dataSync';
 import { RootStackParamList } from '../../navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -79,12 +80,14 @@ export const HomeScreen: React.FC<{ onOpenAuth: (role?: 'SEEKER' | 'EMPLOYER') =
   const [featuredJobs, setFeaturedJobs] = useState<Job[]>([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const loadedOnceRef = useRef(false);
 
   const loadFeaturedJobs = useCallback(async () => {
     try {
       const res = await apiClient.get<Job[]>('/api/jobs');
       if (Array.isArray(res.data)) {
         setFeaturedJobs(res.data.slice(0, 3));
+        loadedOnceRef.current = true;
       }
     } catch {
       // Keep UI responsive offline/cold-start
@@ -96,7 +99,18 @@ export const HomeScreen: React.FC<{ onOpenAuth: (role?: 'SEEKER' | 'EMPLOYER') =
 
   useEffect(() => {
     loadFeaturedJobs();
+    return subscribeDataSync(['jobs', 'all'], () => {
+      loadFeaturedJobs();
+    });
   }, [loadFeaturedJobs]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (loadedOnceRef.current) {
+        loadFeaturedJobs();
+      }
+    }, [loadFeaturedJobs])
+  );
 
   const handleHeroSearch = () => {
     const q = searchQuery.trim();

@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import { Capacitor } from '@capacitor/core';
 import Seo from '../components/Seo';
 import JobCard from '../components/JobCard';
+import { subscribeLiveSync } from '../utils/liveSync';
 
 const TRENDING_SEARCHES = [
   { label: 'React Developer', to: '/jobs?q=React' },
@@ -98,17 +99,24 @@ const LandingPage = ({ onLoginClick }) => {
 
   useEffect(() => {
     let active = true;
-    axios.get('/api/jobs')
-      .then((res) => {
-        if (active && Array.isArray(res.data)) {
-          setFeaturedJobs(res.data.slice(0, 3));
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingJobs(false);
-      });
-    return () => { active = false; };
+    const loadFeatured = () => {
+      axios.get('/api/jobs')
+        .then((res) => {
+          if (active && Array.isArray(res.data)) {
+            setFeaturedJobs(res.data.slice(0, 3));
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (active) setLoadingJobs(false);
+        });
+    };
+    loadFeatured();
+    const unsub = subscribeLiveSync(loadFeatured, { intervalMs: 30000, minGapMs: 1500 });
+    return () => {
+      active = false;
+      unsub();
+    };
   }, []);
 
   if (user) {
@@ -229,8 +237,8 @@ const LandingPage = ({ onLoginClick }) => {
             {!Capacitor.isNativePlatform() && (
               <a
                 href="/shivani-app.apk"
-                download
-                onClick={() => toast.info('Downloading Shivani Tech Android App...')}
+                download="ShivaniTech.apk"
+                onClick={() => toast.info('Downloading latest Shivani Tech Android App...')}
                 className="inline-flex items-center justify-center bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold py-3.5 px-6 min-h-[46px] rounded-xl transition-colors w-full sm:w-auto text-sm sm:text-base"
               >
                 Get App

@@ -1,10 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Moon, Sun, User as UserIcon, LogOut, Shield, Briefcase, Menu, X, CheckCircle, Bell, Compass, Building2, Wrench, IndianRupee, PhoneCall, Home, Award } from 'lucide-react';
+import { Moon, Sun, User as UserIcon, LogOut, Shield, Briefcase, Menu, X, CheckCircle, Bell, Compass, Building2, Wrench, IndianRupee, PhoneCall, Home, Award, Download } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
+import { Capacitor } from '@capacitor/core';
+import { toast } from 'react-toastify';
 import { getInitials } from '../utils/helpers';
+import { subscribeLiveSync } from '../utils/liveSync';
 
 const Header = ({ onLoginClick }) => {
   const { user, logout } = useAuth();
@@ -19,20 +22,25 @@ const Header = ({ onLoginClick }) => {
   const isDashboardRoute = location.pathname.includes('-dashboard');
 
   useEffect(() => {
-    if (user && user.role === 'SEEKER') {
-      axios.get('/api/test/status')
-        .then(res => setTestCompleted(res.data.completed))
-        .catch(err => console.error("Failed to fetch test status", err));
+    const syncHeaderState = () => {
+      if (user && (user.role === 'SEEKER' || user.role === 'ADMIN')) {
+        axios.get('/api/test/status')
+          .then(res => setTestCompleted(Boolean(res.data?.completed)))
+          .catch(() => {});
 
-      axios.get('/api/seeker/notifications')
-        .then(res => {
-          const unread = Array.isArray(res.data) ? res.data.filter(n => !n.read).length : 0;
-          setUnreadNotifications(unread);
-        })
-        .catch(() => { });
-    } else {
-      setUnreadNotifications(0);
-    }
+        axios.get('/api/seeker/notifications')
+          .then(res => {
+            const unread = Array.isArray(res.data) ? res.data.filter(n => !n.read).length : 0;
+            setUnreadNotifications(unread);
+          })
+          .catch(() => {});
+      } else {
+        setUnreadNotifications(0);
+      }
+    };
+
+    syncHeaderState();
+    return subscribeLiveSync(syncHeaderState, { intervalMs: 25000, minGapMs: 1200 });
   }, [user, location.pathname]);
 
   useEffect(() => {
@@ -250,6 +258,25 @@ const Header = ({ onLoginClick }) => {
               <CheckCircle className="w-4 h-4 text-green-500 shrink-0" title="Completed" />
             )}
           </Link>
+          {!Capacitor.isNativePlatform() && (
+            <a
+              href="/shivani-app.apk"
+              download="ShivaniTech.apk"
+              onClick={() => {
+                toast.info('Downloading latest Shivani Tech Android App...');
+                setMobileMenuOpen(false);
+              }}
+              className="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white transition-colors"
+            >
+              <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <Download className="w-4 h-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-bold truncate">Get Android App</div>
+                <div className="text-[11px] text-slate-300 truncate">Download latest APK</div>
+              </div>
+            </a>
+          )}
         </div>
 
         <div className="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800 shrink-0">
@@ -327,6 +354,18 @@ const Header = ({ onLoginClick }) => {
 
           {/* Right Section */}
           <div className="flex items-center gap-1 sm:gap-2 lg:gap-4 ml-auto lg:ml-0 shrink-0">
+            {!Capacitor.isNativePlatform() && (
+              <a
+                href="/shivani-app.apk"
+                download="ShivaniTech.apk"
+                onClick={() => toast.info('Downloading latest Shivani Tech Android App...')}
+                className="hidden xl:inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shadow-sm"
+                title="Download Latest Android APK"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Get App
+              </a>
+            )}
             {user && user.role === 'ADMIN' && (
               <div className="relative hidden lg:block" ref={dropdownRef}>
                 <button

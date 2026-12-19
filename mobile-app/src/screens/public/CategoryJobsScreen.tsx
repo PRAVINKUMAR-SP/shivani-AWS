@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { View, Text, FlatList, RefreshControl, ActivityIndicator, StyleSheet } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Briefcase } from 'lucide-react-native';
 import { apiClient } from '../../config/api';
@@ -11,6 +11,7 @@ import { useToast } from '../../context/ToastContext';
 import { AppHeader } from '../../components/AppHeader';
 import { JobCard } from '../../components/JobCard';
 import { EmptyState } from '../../components/FormPrimitives';
+import { emitDataSync, subscribeDataSync } from '../../utils/dataSync';
 import { extractErrorMessage } from '../../utils/helpers';
 import { RootStackParamList } from '../../navigation/types';
 
@@ -64,18 +65,23 @@ export const CategoryJobsScreen: React.FC<{
   const [appliedStatuses, setAppliedStatuses] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const loadedOnceRef = useRef(false);
 
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (silent = false) => {
     try {
-      const res = await apiClient.get<Job[]>('/api/jobs');
+      const isSeeker = Boolean(user && isSeekerAccessRole(user.role));
+      const [res, savedRes, appsRes] = await Promise.all([
+        apiClient.get<Job[]>('/api/jobs'),
+        isSeeker
+          ? apiClient.get<SavedJob[]>('/api/seeker/saved-jobs').catch(() => ({ data: [] as SavedJob[] }))
+          : Promise.resolve({ data: [] as SavedJob[] }),
+        isSeeker
+          ? apiClient.get<Application[]>('/api/applications/seeker').catch(() => ({ data: [] as Application[] }))
+          : Promise.resolve({ data: [] as Application[] }),
+      ]);
       setJobs(Array.isArray(res.data) ? res.data : []);
-      if (user && isSeekerAccessRole(user.role)) {
-        const [savedRes, appsRes] = await Promise.all([
-          apiClient.get<SavedJob[]>('/api/seeker/saved-jobs').catch(() => ({ data: [] as SavedJob[] })),
-          apiClient
-            .get<Application[]>('/api/applications/seeker')
-            .catch(() => ({ data: [] as Application[] })),
-        ]);
+      loadedOnceRef.current = true;
+      if (isSeeker) {
         setSavedIds((savedRes.data || []).map((s) => s.job?.id).filter((id): id is number => Boolean(id)));
         const map: Record<number, string> = {};
         (appsRes.data || []).forEach((a) => {
@@ -84,9 +90,14 @@ export const CategoryJobsScreen: React.FC<{
           }
         });
         setAppliedStatuses(map);
+      } else {
+        setSavedIds([]);
+        setAppliedStatuses({});
       }
     } catch {
-      toast.error('Failed to fetch category jobs');
+      if (!silent) {
+        toast.error('Failed to fetch category jobs');
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -94,8 +105,19 @@ export const CategoryJobsScreen: React.FC<{
   }, [user, toast]);
 
   useEffect(() => {
-    fetchData();
+    fetchData(false);
+    return subscribeDataSync(['jobs', 'saved', 'applications', 'all'], () => {
+      fetchData(true);
+    });
   }, [fetchData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (loadedOnceRef.current) {
+        fetchData(true);
+      }
+    }, [fetchData])
+  );
 
   const filtered = useMemo(() => {
     if (slug === 'all') {
@@ -138,6 +160,7 @@ export const CategoryJobsScreen: React.FC<{
       await apiClient.post(`/api/seeker/save-job/${jobId}`);
       const exists = savedIds.includes(jobId);
       setSavedIds((prev) => (exists ? prev.filter((id) => id !== jobId) : [...prev, jobId]));
+      emitDataSync('saved');
       toast.success(exists ? 'Removed from saved jobs' : 'Job saved!');
     } catch {
       toast.error('Failed to update saved jobs');
@@ -157,6 +180,7 @@ export const CategoryJobsScreen: React.FC<{
     try {
       await apiClient.post(`/api/applications/${jobId}`);
       setAppliedStatuses((prev) => ({ ...prev, [jobId]: 'PENDING' }));
+      emitDataSync('applications', 'notifications');
       toast.success('Application submitted successfully!');
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Failed to submit application'));

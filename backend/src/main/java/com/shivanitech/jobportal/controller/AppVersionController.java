@@ -18,10 +18,10 @@ public class AppVersionController {
         // You can later move these values to a database or application.yml
         // so you don't have to recompile the backend to change the latest version.
         return ResponseEntity.ok(Map.of(
-                "latestVersion", "1.0.1",
-                "forceUpdate", true, // If true, the user CANNOT close the update popup
-                "updateUrl", "https://your-website.com/downloads/shivani-app-v1.0.1.apk", // Change to PlayStore URL if using PlayStore
-                "releaseNotes", "We have added real-time push notifications and performance improvements. Please update to continue!"
+                "latestVersion", "1.0.2",
+                "forceUpdate", false,
+                "updateUrl", "https://shivanitech.in/shivani-app.apk",
+                "releaseNotes", "Improved background notifications, crisp alert tones, instant sync, and file upload reliability."
         ));
     }
 }

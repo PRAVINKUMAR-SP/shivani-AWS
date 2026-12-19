@@ -18,6 +18,16 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Verify Latest Android APK Bundle
+        run: |
+          if [ ! -s "frontend/public/shivani-app.apk" ]; then
+            echo "::error::Missing frontend/public/shivani-app.apk for Get App download"
+            exit 1
+          fi
+          unzip -tq "frontend/public/shivani-app.apk" >/dev/null
+          ls -lh "frontend/public/shivani-app.apk"
+          sha256sum "frontend/public/shivani-app.apk"
+
       - name: Build Frontend
         working-directory: frontend
         run: |
@@ -45,19 +55,22 @@ jobs:
           cp backend/target/jobportal-*.jar deploy-bundle/jobportal.jar
           tar -czf deploy-bundle.tar.gz -C deploy-bundle .
 
-      - name: Validate EC2 Deployment Secrets
+      - name: Check EC2 Deployment Secrets
+        id: ec2_secrets
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
           EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
         run: |
-          missing=0
-          if [ -z "$EC2_HOST" ]; then echo "::error::Missing GitHub repository secret EC2_HOST"; missing=1; fi
-          if [ -z "$EC2_USERNAME" ]; then echo "::error::Missing GitHub repository secret EC2_USERNAME"; missing=1; fi
-          if [ -z "$EC2_SSH_KEY" ]; then echo "::error::Missing GitHub repository secret EC2_SSH_KEY"; missing=1; fi
-          exit $missing
+          if [ -n "$EC2_HOST" ] && [ -n "$EC2_USERNAME" ] && [ -n "$EC2_SSH_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "EC2 secrets not configured; Render handles auto-deployment from main."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload Bundle to EC2
+        if: steps.ec2_secrets.outputs.configured == 'true'
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -67,6 +80,7 @@ jobs:
           target: "/tmp"
 
       - name: Deploy Frontend (Nginx) and Backend (Spring Boot) on EC2
+        if: steps.ec2_secrets.outputs.configured == 'true'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}

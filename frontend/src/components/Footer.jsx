@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { MapPin, Phone, Mail } from 'lucide-react';
+import { MapPin, Phone, Mail, Download } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 
 const LinkedinIcon = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -30,7 +31,7 @@ const Footer = () => {
           <p className="text-sm leading-relaxed text-slate-400">
             Empowering careers and connecting top talent with industry-leading companies globally. Your dream job is just a click away.
           </p>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <a
               href="https://www.linkedin.com/in/ashokthekumar?utm_source=share_via&utm_content=profile&utm_medium=member_android"
               target="_blank"
@@ -40,6 +41,16 @@ const Footer = () => {
             >
               <LinkedinIcon width="16" height="16" />
             </a>
+            {!Capacitor.isNativePlatform() && (
+              <a
+                href="/shivani-app.apk"
+                download="ShivaniTech.apk"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Get Android App
+              </a>
+            )}
           </div>
         </div>
 

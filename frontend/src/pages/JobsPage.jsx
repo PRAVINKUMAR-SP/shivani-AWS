@@ -7,6 +7,7 @@ import JobCard from '../components/JobCard';
 import { JobGridSkeleton } from '../components/PageLoader';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
+import { subscribeLiveSync } from '../utils/liveSync';
 
 const JobsPage = ({ onLoginClick }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -26,40 +27,44 @@ const JobsPage = ({ onLoginClick }) => {
     setLocationTerm(loc);
   }, [searchParams]);
 
-  useEffect(() => {
-    fetchJobs();
-  }, []);
-
-  useEffect(() => {
-    if (user && (user.role === 'SEEKER' || user.role === 'ADMIN')) {
-      axios.get('/api/seeker/saved-jobs')
-        .then(res => setSavedJobIds((res.data || []).map(sj => sj.job?.id).filter(Boolean)))
-        .catch(() => {});
-      axios.get('/api/applications/seeker')
-        .then(res => {
-          const map = {};
-          (res.data || []).forEach(app => {
-            if (app.job?.id) map[app.job.id] = app.status || 'PENDING';
-          });
-          setAppliedJobStatuses(map);
-        })
-        .catch(() => {});
-    } else {
-      setSavedJobIds([]);
-      setAppliedJobStatuses({});
-    }
-  }, [user]);
-
   const fetchJobs = async () => {
     try {
       const res = await axios.get('/api/jobs');
-      setJobs(res.data);
+      setJobs(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('Failed to fetch jobs', err);
     } finally {
       setLoading(false);
     }
   };
+
+  const fetchUserJobState = () => {
+    if (user && (user.role === 'SEEKER' || user.role === 'ADMIN')) {
+      Promise.all([
+        axios.get('/api/seeker/saved-jobs').catch(() => ({ data: [] })),
+        axios.get('/api/applications/seeker').catch(() => ({ data: [] }))
+      ]).then(([savedRes, appsRes]) => {
+        setSavedJobIds((savedRes.data || []).map(sj => sj.job?.id).filter(Boolean));
+        const map = {};
+        (appsRes.data || []).forEach(app => {
+          if (app.job?.id) map[app.job.id] = app.status || 'PENDING';
+        });
+        setAppliedJobStatuses(map);
+      });
+    } else {
+      setSavedJobIds([]);
+      setAppliedJobStatuses({});
+    }
+  };
+
+  useEffect(() => {
+    fetchJobs();
+    fetchUserJobState();
+    return subscribeLiveSync(() => {
+      fetchJobs();
+      fetchUserJobState();
+    }, { intervalMs: 25000, minGapMs: 1200 });
+  }, [user]);
 
   const handleToggleSave = async (jobId) => {
     if (!user) {

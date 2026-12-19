@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -38,6 +38,7 @@ import { useToast } from '../../context/ToastContext';
 import { AppHeader } from '../../components/AppHeader';
 import { JobCard } from '../../components/JobCard';
 import { EmptyState, FilterChip, SelectPicker } from '../../components/FormPrimitives';
+import { emitDataSync, subscribeDataSync } from '../../utils/dataSync';
 import { calculateProfileCompletion, extractErrorMessage } from '../../utils/helpers';
 import { RootStackParamList } from '../../navigation/types';
 
@@ -68,6 +69,7 @@ export const SeekerHomeScreen: React.FC = () => {
   const [filterType, setFilterType] = useState('All');
   const [filterSalary, setFilterSalary] = useState('All');
   const [showFilters, setShowFilters] = useState(false);
+  const loadedOnceRef = useRef(false);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -107,15 +109,28 @@ export const SeekerHomeScreen: React.FC = () => {
         setProfile(profRes.data);
       }
       setTestCompleted(Boolean(testRes.data?.completed));
+      loadedOnceRef.current = true;
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   }, []);
 
+  useEffect(() => {
+    loadDashboard();
+    return subscribeDataSync(
+      ['jobs', 'applications', 'saved', 'profile', 'notifications', 'tests', 'all'],
+      () => {
+        loadDashboard();
+      }
+    );
+  }, [loadDashboard]);
+
   useFocusEffect(
     useCallback(() => {
-      loadDashboard();
+      if (loadedOnceRef.current) {
+        loadDashboard();
+      }
     }, [loadDashboard])
   );
 
@@ -135,6 +150,7 @@ export const SeekerHomeScreen: React.FC = () => {
     try {
       await apiClient.post(`/api/applications/${jobId}`);
       setAppliedIds((prev) => [...prev, jobId]);
+      emitDataSync('applications', 'notifications');
       toast.success('Application submitted successfully!');
       loadDashboard();
     } catch (err) {
@@ -147,6 +163,7 @@ export const SeekerHomeScreen: React.FC = () => {
       await apiClient.post(`/api/seeker/save-job/${jobId}`);
       const exists = savedIds.includes(jobId);
       setSavedIds((prev) => (exists ? prev.filter((id) => id !== jobId) : [...prev, jobId]));
+      emitDataSync('saved');
       toast.success(exists ? 'Removed from saved jobs' : 'Job saved to bookmarks!');
     } catch {
       toast.error('Failed to update saved jobs');

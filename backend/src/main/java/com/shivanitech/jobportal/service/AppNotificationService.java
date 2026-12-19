@@ -91,11 +91,11 @@ public class AppNotificationService {
     }
 
     private static String resolveChannelId(String soundKey) {
-        if ("welcome".equalsIgnoreCase(soundKey)) return "shivani_ch_welcome_v1";
-        if ("status".equalsIgnoreCase(soundKey)) return "shivani_ch_status_v1";
-        if ("admin".equalsIgnoreCase(soundKey)) return "shivani_ch_admin_v1";
-        if ("digest".equalsIgnoreCase(soundKey)) return "shivani_ch_digest_v1";
-        return "shivani_ch_jobs_v1";
+        if ("welcome".equalsIgnoreCase(soundKey)) return "shivani_ch_welcome_v2";
+        if ("status".equalsIgnoreCase(soundKey)) return "shivani_ch_status_v2";
+        if ("admin".equalsIgnoreCase(soundKey)) return "shivani_ch_admin_v2";
+        if ("digest".equalsIgnoreCase(soundKey)) return "shivani_ch_digest_v2";
+        return "shivani_ch_jobs_v2";
     }
 
     private static String resolveSoundResource(String soundKey) {

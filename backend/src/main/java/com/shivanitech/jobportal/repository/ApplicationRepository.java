@@ -2,7 +2,9 @@ package com.shivanitech.jobportal.repository;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Projections;
 import com.mongodb.client.model.ReplaceOptions;
+import com.mongodb.client.model.Sorts;
 import com.shivanitech.jobportal.model.Application;
 import com.shivanitech.jobportal.model.Job;
 import com.shivanitech.jobportal.model.User;
@@ -116,9 +118,34 @@ public class ApplicationRepository {
         }
     }
 
+    public List<LocalDateTime> findAppliedDates() {
+        List<LocalDateTime> dates = new ArrayList<>();
+        for (Document doc : col().find().projection(Projections.include("appliedAt"))) {
+            LocalDateTime dt = MongoCodec.toLocalDateTime(doc, "appliedAt");
+            dates.add(dt != null ? dt : LocalDateTime.now());
+        }
+        return dates;
+    }
+
+    public Map<Long, long[]> getJobApplicationSummaries() {
+        Map<Long, long[]> summary = new HashMap<>();
+        for (Document doc : col().find().projection(Projections.include("jobId", "status"))) {
+            Long jobId = MongoCodec.toLong(doc, "jobId");
+            if (jobId == null) continue;
+            long[] counts = summary.computeIfAbsent(jobId, k -> new long[2]);
+            counts[0]++;
+            String status = doc.getString("status");
+            if ("ACCEPTED".equalsIgnoreCase(status)) {
+                counts[1]++;
+            }
+        }
+        return summary;
+    }
+
     private List<Application> findWithFilter(Bson filter) {
         List<Document> docs = new ArrayList<>();
-        var iterable = filter == null ? col().find() : col().find(filter);
+        var iterable = (filter == null ? col().find() : col().find(filter))
+                .sort(Sorts.descending("_id"));
         for (Document doc : iterable) {
             docs.add(doc);
         }

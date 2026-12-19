@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   MapPin,
@@ -28,6 +28,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { AppHeader } from '../../components/AppHeader';
 import { PrimaryButton } from '../../components/FormPrimitives';
+import { emitDataSync, subscribeDataSync } from '../../utils/dataSync';
 import {
   extractErrorMessage,
   formatPostedDate,
@@ -56,50 +57,56 @@ export const JobDetailsScreen: React.FC<{ onOpenAuth: (role?: 'SEEKER' | 'EMPLOY
   const [isSaved, setIsSaved] = useState(false);
   const [hasApplied, setHasApplied] = useState(false);
   const [applying, setApplying] = useState(false);
+  const loadedOnceRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const res = await apiClient.get<Job>(`/api/jobs/${jobId}`);
-        if (active) {
-          setJob(res.data);
-        }
-        const allRes = await apiClient.get<Job[]>('/api/jobs');
-        if (active && Array.isArray(allRes.data)) {
-          setRelatedJobs(allRes.data.filter((j) => j.id !== jobId).slice(0, 3));
-        }
-      } catch {
-        if (active && !initialJob) {
-          toast.error('This job posting could not be loaded.');
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
+  const loadJobDetails = useCallback(async () => {
+    const isSeeker = Boolean(user && isSeekerAccessRole(user.role));
+    try {
+      const [detailRes, allRes, appsRes, savedRes] = await Promise.all([
+        apiClient.get<Job>(`/api/jobs/${jobId}`),
+        apiClient.get<Job[]>('/api/jobs').catch(() => ({ data: [] as Job[] })),
+        isSeeker
+          ? apiClient.get<Application[]>('/api/applications/seeker').catch(() => ({ data: [] as Application[] }))
+          : Promise.resolve({ data: [] as Application[] }),
+        isSeeker
+          ? apiClient.get<SavedJob[]>('/api/seeker/saved-jobs').catch(() => ({ data: [] as SavedJob[] }))
+          : Promise.resolve({ data: [] as SavedJob[] }),
+      ]);
+      setJob(detailRes.data);
+      if (Array.isArray(allRes.data)) {
+        setRelatedJobs(allRes.data.filter((j) => j.id !== jobId).slice(0, 3));
       }
-    };
-    load();
-    return () => {
-      active = false;
-    };
-  }, [jobId, initialJob, toast]);
+      if (isSeeker) {
+        setHasApplied((appsRes.data || []).some((a) => a.job?.id === jobId));
+        setIsSaved((savedRes.data || []).some((s) => s.job?.id === jobId));
+      } else {
+        setHasApplied(false);
+        setIsSaved(false);
+      }
+      loadedOnceRef.current = true;
+    } catch {
+      if (!initialJob) {
+        toast.error('This job posting could not be loaded.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [jobId, initialJob, user, toast]);
 
   useEffect(() => {
-    if (!user || !isSeekerAccessRole(user.role)) {
-      setHasApplied(false);
-      setIsSaved(false);
-      return;
-    }
-    apiClient
-      .get<Application[]>('/api/applications/seeker')
-      .then((res) => setHasApplied((res.data || []).some((a) => a.job?.id === jobId)))
-      .catch(() => {});
-    apiClient
-      .get<SavedJob[]>('/api/seeker/saved-jobs')
-      .then((res) => setIsSaved((res.data || []).some((s) => s.job?.id === jobId)))
-      .catch(() => {});
-  }, [jobId, user]);
+    loadJobDetails();
+    return subscribeDataSync(['jobs', 'applications', 'saved', 'all'], () => {
+      loadJobDetails();
+    });
+  }, [loadJobDetails]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (loadedOnceRef.current) {
+        loadJobDetails();
+      }
+    }, [loadJobDetails])
+  );
 
   const handleApply = async () => {
     if (!user) {
@@ -115,6 +122,7 @@ export const JobDetailsScreen: React.FC<{ onOpenAuth: (role?: 'SEEKER' | 'EMPLOY
       setApplying(true);
       await apiClient.post(`/api/applications/${jobId}`);
       setHasApplied(true);
+      emitDataSync('applications', 'notifications');
       toast.success('Application submitted successfully!');
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Failed to submit application'));
@@ -137,6 +145,7 @@ export const JobDetailsScreen: React.FC<{ onOpenAuth: (role?: 'SEEKER' | 'EMPLOY
       await apiClient.post(`/api/seeker/save-job/${jobId}`);
       const next = !isSaved;
       setIsSaved(next);
+      emitDataSync('saved');
       toast.success(next ? 'Job saved successfully!' : 'Job removed from saved list');
     } catch {
       toast.error('Failed to update saved jobs');

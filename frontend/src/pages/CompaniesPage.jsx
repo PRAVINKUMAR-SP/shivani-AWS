@@ -5,6 +5,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Seo from '../components/Seo';
 import { CompanyGridSkeleton } from '../components/PageLoader';
+import { subscribeLiveSync } from '../utils/liveSync';
 
 const CompanyCard = ({ company, onClick }) => (
   <div onClick={onClick} className="card p-5 sm:p-6 flex flex-col cursor-pointer bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 active:scale-[0.99]">
@@ -56,6 +57,7 @@ const CompaniesPage = () => {
       }
     };
     fetchCompanies();
+    return subscribeLiveSync(fetchCompanies, { intervalMs: 30000, minGapMs: 1500 });
   }, []);
 
   const filteredCompanies = companies.filter((c) => {

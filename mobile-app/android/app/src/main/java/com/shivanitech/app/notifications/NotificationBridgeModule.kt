@@ -99,6 +99,14 @@ class NotificationBridgeModule(reactContext: ReactApplicationContext) :
     val ctx = reactApplicationContext
     NotificationStore.saveSession(ctx, token, email, name, role, jobRole, location)
     NotificationScheduler.scheduleAllPeriodicWork(ctx)
+    if (NotificationStore.getLastSeenJobId(ctx) == 0L) {
+      syncExecutor.execute {
+        try {
+          NotificationScheduler.syncAndNotifyNow(ctx)
+        } catch (_: Exception) {
+        }
+      }
+    }
   }
 
   @ReactMethod
@@ -207,5 +215,22 @@ class NotificationBridgeModule(reactContext: ReactApplicationContext) :
         promise.reject("SYNC_ERROR", e.message, e)
       }
     }
+  }
+
+  @ReactMethod
+  fun getReliabilityStatus(promise: Promise) {
+    val ctx = reactApplicationContext
+    promise.resolve(
+        Arguments.createMap().apply {
+          putBoolean("notificationsEnabled", NotificationHelper.hasNotificationPermission(ctx))
+          putBoolean("batteryUnrestricted", NotificationHelper.isBatteryOptimizationIgnored(ctx))
+          putBoolean("exactAlarmsAllowed", NotificationHelper.canScheduleExactAlarms(ctx))
+        }
+    )
+  }
+
+  @ReactMethod
+  fun openReliabilitySettings() {
+    NotificationHelper.openReliabilitySettings(reactApplicationContext)
   }
 }

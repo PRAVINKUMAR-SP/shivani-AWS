@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, useRef, ReactNode } from 'react';
 import { Text, StyleSheet, Animated, TouchableOpacity, View } from 'react-native';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, MessageSquare, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -114,8 +114,13 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const palette = toast ? getPalette(toast.type, Boolean(toast.title)) : null;
 
+  const contextValue = useMemo(
+    () => ({ showToast, success, error, info, warning }),
+    [showToast, success, error, info, warning]
+  );
+
   return (
-    <ToastContext.Provider value={{ showToast, success, error, info, warning }}>
+    <ToastContext.Provider value={contextValue}>
       {children}
       {toast && palette && (
         <Animated.View

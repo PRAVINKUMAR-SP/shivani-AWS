@@ -7,6 +7,7 @@ import JobCard from '../components/JobCard';
 import { JobGridSkeleton } from '../components/PageLoader';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
+import { subscribeLiveSync } from '../utils/liveSync';
 
 const CATEGORY_CONFIG = {
   'chennai': {
@@ -63,20 +64,49 @@ export default function JobCategory({ onLoginClick }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user && (user.role === 'SEEKER' || user.role === 'ADMIN')) {
-      axios.get('/api/applications/seeker')
-        .then(res => {
+    const syncCategoryData = async (silent = false) => {
+      try {
+        if (!silent) setLoading(true);
+        const isSeeker = Boolean(user && (user.role === 'SEEKER' || user.role === 'ADMIN'));
+        const [jobsRes, appsRes] = await Promise.all([
+          axios.get('/api/jobs'),
+          isSeeker ? axios.get('/api/applications/seeker').catch(() => ({ data: [] })) : Promise.resolve({ data: [] })
+        ]);
+        const allJobs = jobsRes.data || [];
+
+        const filtered = allJobs.filter(job => {
+          const val = config.filterValue.toLowerCase();
+          if (config.filterKey === 'location') {
+            return job.location?.toLowerCase().includes(val);
+          }
+          if (config.filterKey === 'tag') {
+            return job.tags?.some(t => t.toLowerCase().includes(val)) ||
+              job.title?.toLowerCase().includes(val);
+          }
+          return job.title?.toLowerCase().includes(val) ||
+            job.tags?.some(t => t.toLowerCase().includes(val));
+        });
+
+        setJobs(filtered.length > 0 ? filtered : allJobs.slice(0, 6));
+
+        if (isSeeker) {
           const map = {};
-          (res.data || []).forEach(app => {
+          (appsRes.data || []).forEach(app => {
             if (app.job?.id) map[app.job.id] = app.status || 'PENDING';
           });
           setAppliedJobStatuses(map);
-        })
-        .catch(() => {});
-    } else {
-      setAppliedJobStatuses({});
-    }
-  }, [user]);
+        } else {
+          setAppliedJobStatuses({});
+        }
+      } catch (e) {
+        if (!silent) console.error('Failed to load category jobs', e);
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    };
+    syncCategoryData(false);
+    return subscribeLiveSync(() => syncCategoryData(true), { intervalMs: 25000, minGapMs: 1200 });
+  }, [user, slug, config.filterKey, config.filterValue]);
 
   const handleApply = async (jobId) => {
     if (!user) {
@@ -99,36 +129,6 @@ export default function JobCategory({ onLoginClick }) {
       toast.error(msg);
     }
   };
-
-  useEffect(() => {
-    const fetchJobs = async () => {
-      try {
-        setLoading(true);
-        const res = await axios.get('/api/jobs');
-        const allJobs = res.data || [];
-
-        const filtered = allJobs.filter(job => {
-          const val = config.filterValue.toLowerCase();
-          if (config.filterKey === 'location') {
-            return job.location?.toLowerCase().includes(val);
-          }
-          if (config.filterKey === 'tag') {
-            return job.tags?.some(t => t.toLowerCase().includes(val)) ||
-              job.title?.toLowerCase().includes(val);
-          }
-          return job.title?.toLowerCase().includes(val) ||
-            job.tags?.some(t => t.toLowerCase().includes(val));
-        });
-
-        setJobs(filtered.length > 0 ? filtered : allJobs.slice(0, 6));
-      } catch (e) {
-        console.error('Failed to load category jobs', e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchJobs();
-  }, [slug, config.filterKey, config.filterValue]);
 
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] min-h-[calc(100vh-80px)] py-8 sm:py-10 pb-16 px-4 transition-colors duration-300">

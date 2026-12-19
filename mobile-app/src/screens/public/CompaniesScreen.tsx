@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Search, MapPin, Users, Star, Building2, X } from 'lucide-react-native';
 import { apiClient } from '../../config/api';
@@ -18,6 +18,7 @@ import { CompanySummary } from '../../types/models';
 import { useTheme } from '../../context/ThemeContext';
 import { AppHeader } from '../../components/AppHeader';
 import { EmptyState, PrimaryButton } from '../../components/FormPrimitives';
+import { subscribeDataSync } from '../../utils/dataSync';
 import { getInitials, resolveAssetUrl } from '../../utils/helpers';
 import { RootStackParamList } from '../../navigation/types';
 
@@ -33,13 +34,17 @@ export const CompaniesScreen: React.FC<{ onOpenAuth?: () => void; showBack?: boo
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const loadedOnceRef = useRef(false);
 
   const fetchCompanies = useCallback(async () => {
     try {
       const res = await apiClient.get<CompanySummary[]>('/api/public/employers');
       setCompanies(Array.isArray(res.data) ? res.data : []);
+      loadedOnceRef.current = true;
     } catch {
-      setCompanies([]);
+      if (!loadedOnceRef.current) {
+        setCompanies([]);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -48,7 +53,18 @@ export const CompaniesScreen: React.FC<{ onOpenAuth?: () => void; showBack?: boo
 
   useEffect(() => {
     fetchCompanies();
+    return subscribeDataSync(['jobs', 'profile', 'all'], () => {
+      fetchCompanies();
+    });
   }, [fetchCompanies]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (loadedOnceRef.current) {
+        fetchCompanies();
+      }
+    }, [fetchCompanies])
+  );
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

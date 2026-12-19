@@ -9,6 +9,7 @@ import PhoneInputWithCountry from '../components/PhoneInputWithCountry';
 import { DashboardSkeleton } from '../components/PageLoader';
 import { toast } from 'react-toastify';
 import { getInitials, resolveAssetUrl, formatSalaryDisplay, formatPostedDate } from '../utils/helpers';
+import { subscribeLiveSync } from '../utils/liveSync';
 
 const SidebarItem = ({ icon: Icon, label, active, onClick }) => (
   <button
@@ -71,17 +72,18 @@ const EmployerDashboard = () => {
   }, [isSidebarOpen]);
 
   useEffect(() => {
-    const loadData = async () => {
-      if (!sessionStorage.getItem('emp_jobs')) setIsLoading(true);
+    const loadData = async (silent = false) => {
+      if (!silent && !sessionStorage.getItem('emp_jobs')) setIsLoading(true);
       await Promise.all([
         fetchJobs(),
         fetchStats(),
         fetchApplications(),
         fetchProfile()
       ]);
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     };
-    loadData();
+    loadData(false);
+    return subscribeLiveSync(() => loadData(true), { intervalMs: 25000, minGapMs: 1200 });
   }, []);
 
   useEffect(() => {

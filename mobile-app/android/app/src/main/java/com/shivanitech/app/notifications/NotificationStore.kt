@@ -16,6 +16,7 @@ object NotificationStore {
   private const val KEY_LAST_NOTIF_ID = "last_seen_notif_id"
   private const val KEY_LAST_JOB_ID = "last_seen_job_id"
   private const val KEY_LAST_SYNC_MS = "last_sync_ms"
+  private const val KEY_NEXT_BG_SYNC_MS = "next_bg_sync_ms"
 
   private const val KEY_DAILY_ENABLED = "daily_enabled"
   private const val KEY_WEEKLY_ENABLED = "weekly_enabled"
@@ -58,6 +59,7 @@ object NotificationStore {
       remove(KEY_JOB_ROLE)
       remove(KEY_LOCATION)
       remove(KEY_LAST_NOTIF_ID)
+      remove(KEY_NEXT_BG_SYNC_MS)
       remove(KEY_PENDING_WELCOME_NAME)
       remove(KEY_PENDING_WELCOME_LOCATION)
       remove(KEY_PENDING_WELCOME_ARMED)
@@ -90,6 +92,11 @@ object NotificationStore {
   fun getLastSyncMs(context: Context): Long = prefs(context).getLong(KEY_LAST_SYNC_MS, 0L)
   fun setLastSyncMs(context: Context, ts: Long) {
     prefs(context).edit().putLong(KEY_LAST_SYNC_MS, ts).apply()
+  }
+
+  fun getNextBgSyncMs(context: Context): Long = prefs(context).getLong(KEY_NEXT_BG_SYNC_MS, 0L)
+  fun setNextBgSyncMs(context: Context, ts: Long) {
+    prefs(context).edit().putLong(KEY_NEXT_BG_SYNC_MS, ts).apply()
   }
 
   fun isDailyEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_DAILY_ENABLED, true)

@@ -9,6 +9,7 @@ import axios from 'axios';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { toast } from 'react-toastify';
 import { getInitials, resolveAssetUrl } from '../utils/helpers';
+import { subscribeLiveSync } from '../utils/liveSync';
 
 const SidebarItem = ({ icon: Icon, label, active, onClick }) => (
   <button
@@ -293,7 +294,7 @@ const AdminDashboard = () => {
   }, [activeTab]);
 
   useEffect(() => {
-    const loadData = async () => {
+    const loadData = async (silent = false) => {
       const needsLoading =
         (activeTab === 'overview' && !sessionStorage.getItem('admin_stats')) ||
         (activeTab === 'users' && !sessionStorage.getItem('admin_users')) ||
@@ -302,7 +303,7 @@ const AdminDashboard = () => {
         (activeTab === 'test_results' && !sessionStorage.getItem('admin_tests')) ||
         (activeTab === 'messages' && !sessionStorage.getItem('admin_messages'));
 
-      if (needsLoading) {
+      if (!silent && needsLoading) {
         setIsLoading(true);
       }
 
@@ -318,9 +319,12 @@ const AdminDashboard = () => {
         activeTab === 'settings' ? fetchSystemSettings() : Promise.resolve()
       ]);
 
-      setIsLoading(false);
+      if (!silent) {
+        setIsLoading(false);
+      }
     };
-    loadData();
+    loadData(false);
+    return subscribeLiveSync(() => loadData(true), { intervalMs: 25000, minGapMs: 1200 });
   }, [activeTab, fetchStats, fetchGraphStats, fetchUsers, fetchEmployers, fetchJobs, fetchApplicants, fetchTestResults, fetchMessages, fetchMailHistory, fetchSystemSettings]);
 
   const selectTab = (tab) => {

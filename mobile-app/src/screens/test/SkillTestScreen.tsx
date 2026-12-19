@@ -27,6 +27,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { AppHeader } from '../../components/AppHeader';
 import { PrimaryButton } from '../../components/FormPrimitives';
+import { emitDataSync } from '../../utils/dataSync';
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; color?: string }>> = {
   frontend: Monitor,
@@ -86,6 +87,7 @@ export const SkillTestScreen: React.FC<{
             testTitle: selectedCategory.title,
           });
           setAlreadyCompleted(true);
+          emitDataSync('tests', 'profile', 'notifications');
           toast.success(`${selectedCategory.title} assessment submitted!`);
         } catch {
           toast.error('Failed to save your assessment result. Please try again.');

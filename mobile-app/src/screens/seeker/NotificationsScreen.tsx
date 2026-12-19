@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
+  AppState,
   View,
   Text,
   FlatList,
@@ -9,7 +10,7 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   Bell,
@@ -28,11 +29,15 @@ import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { AppHeader } from '../../components/AppHeader';
 import { EmptyState } from '../../components/FormPrimitives';
+import { emitDataSync, subscribeDataSync } from '../../utils/dataSync';
 import { formatPostedDate } from '../../utils/helpers';
 import {
   DigestSchedules,
   getDigestSchedules,
+  getNotificationReliabilityStatus,
+  NotificationReliabilityStatus,
   NotificationSoundCategory,
+  openNotificationReliabilitySettings,
   previewSoundNotification,
   resolveNotificationCategory,
   resolveNotificationTargetScreen,
@@ -69,31 +74,65 @@ export const NotificationsScreen: React.FC = () => {
     weekly: true,
     monthly: true,
   });
+  const [reliability, setReliability] = useState<NotificationReliabilityStatus>({
+    notificationsEnabled: true,
+    batteryUnrestricted: true,
+    exactAlarmsAllowed: true,
+  });
+  const hasLoadedOnce = useRef(false);
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
 
-  const loadNotifications = useCallback(async () => {
+  const loadNotifications = useCallback(async (silent = false) => {
     try {
-      const [notifRes, schedRes] = await Promise.all([
+      const [notifRes, schedRes, relRes] = await Promise.all([
         apiClient.get<NotificationItem[]>('/api/seeker/notifications'),
         getDigestSchedules(),
+        getNotificationReliabilityStatus(),
       ]);
       setNotifications(Array.isArray(notifRes.data) ? notifRes.data : []);
       setSchedules(schedRes);
+      setReliability(relRes);
+      hasLoadedOnce.current = true;
     } catch {
-      toast.error('Failed to load notifications');
+      if (!silent) {
+        toastRef.current.error('Failed to load notifications');
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
-    loadNotifications();
+    loadNotifications(false);
+    const unsub = subscribeDataSync(['notifications', 'all'], () => {
+      loadNotifications(true);
+    });
+    const appSub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && hasLoadedOnce.current) {
+        loadNotifications(true);
+      }
+    });
+    return () => {
+      unsub();
+      appSub.remove();
+    };
   }, [loadNotifications]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (hasLoadedOnce.current) {
+        loadNotifications(true);
+      }
+    }, [loadNotifications])
+  );
 
   const markAsRead = async (id: number) => {
     try {
       await apiClient.put(`/api/seeker/notifications/${id}/read`);
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+      emitDataSync('notifications');
     } catch {
       toast.error('Failed to update notification');
     }
@@ -109,6 +148,7 @@ export const NotificationsScreen: React.FC = () => {
         await Promise.all(unread.map((n) => apiClient.put(`/api/seeker/notifications/${n.id}/read`)));
       });
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+      emitDataSync('notifications');
       toast.success('All notifications marked as read');
     } catch {
       toast.error('Failed to update notifications');
@@ -151,19 +191,53 @@ export const NotificationsScreen: React.FC = () => {
     const cat = resolveNotificationCategory(item.type, item.soundKey);
     switch (cat) {
       case 'welcome':
-        return { Icon: Sparkles, bg: colors.successSoft, color: colors.success, tag: 'Welcome' };
+        return {
+          Icon: Sparkles,
+          bg: colors.successSoft,
+          color: colors.success,
+          tag: 'Welcome',
+          cta: 'Open Home',
+        };
       case 'status':
-        return { Icon: Award, bg: colors.primarySoft, color: colors.primary, tag: 'Tracker' };
+        return {
+          Icon: Award,
+          bg: colors.primarySoft,
+          color: colors.primary,
+          tag: 'Tracker',
+          cta: 'Open Tracker',
+        };
       case 'admin':
-        return { Icon: Shield, bg: colors.purpleSoft, color: colors.purple, tag: 'Admin' };
+        return {
+          Icon: Shield,
+          bg: colors.purpleSoft,
+          color: colors.purple,
+          tag: 'Admin',
+          cta: 'Review Activity',
+        };
       case 'digest':
-        return { Icon: CalendarClock, bg: colors.warningSoft, color: colors.warning, tag: 'Digest' };
+        return {
+          Icon: CalendarClock,
+          bg: colors.warningSoft,
+          color: colors.warning,
+          tag: 'Digest',
+          cta: 'Browse Openings',
+        };
       default:
-        return { Icon: Briefcase, bg: colors.primarySoft, color: colors.primary, tag: 'Job Alert' };
+        return {
+          Icon: Briefcase,
+          bg: colors.primarySoft,
+          color: colors.primary,
+          tag: 'Job Alert',
+          cta: item.jobId ? 'View Job' : 'Explore Jobs',
+        };
     }
   };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
+  const needsBackgroundOptimization =
+    !reliability.notificationsEnabled ||
+    !reliability.batteryUnrestricted ||
+    !reliability.exactAlarmsAllowed;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -178,7 +252,7 @@ export const NotificationsScreen: React.FC = () => {
             refreshing={refreshing}
             onRefresh={() => {
               setRefreshing(true);
-              loadNotifications();
+              loadNotifications(false);
             }}
             tintColor={colors.primary}
           />
@@ -212,6 +286,37 @@ export const NotificationsScreen: React.FC = () => {
                 </TouchableOpacity>
               ) : null}
             </View>
+
+            {needsBackgroundOptimization ? (
+              <View
+                style={[
+                  styles.reliabilityBanner,
+                  {
+                    backgroundColor: colors.warningSoft,
+                    borderColor: colors.warning,
+                  },
+                ]}
+              >
+                <View style={styles.reliabilityTextCol}>
+                  <Text style={[styles.reliabilityTitle, { color: colors.text }]}>
+                    Keep Alerts Active When Screen Is Off
+                  </Text>
+                  <Text style={[styles.reliabilitySub, { color: colors.textSecondary }]}>
+                    Allow unrestricted background battery & exact alerts so job, tracker, and digest
+                    sounds fire reliably outside the app.
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    openNotificationReliabilitySettings();
+                    toast.info('Select Unrestricted / Allow so alerts fire even when locked.');
+                  }}
+                  style={[styles.reliabilityBtn, { backgroundColor: colors.primary }]}
+                >
+                  <Text style={styles.reliabilityBtnText}>Allow</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
 
             {showPrefs ? (
               <View
@@ -261,7 +366,7 @@ export const NotificationsScreen: React.FC = () => {
                         previewSoundNotification(sp.key, sp.delaySec || 0);
                         toast.info(
                           sp.delaySec
-                            ? `Close app now — welcome alert fires in ${sp.delaySec}s!`
+                            ? `Close or lock phone now — welcome chime fires in ${sp.delaySec}s!`
                             : `Playing ${sp.label}`
                         );
                       }}
@@ -282,37 +387,45 @@ export const NotificationsScreen: React.FC = () => {
           </View>
         }
         renderItem={({ item }) => {
-          const { Icon, bg, color, tag } = renderCategoryVisual(item);
+          const { Icon, bg, color, tag, cta } = renderCategoryVisual(item);
           const displayTitle = resolveNotificationTitle(item);
           return (
             <TouchableOpacity
-              activeOpacity={0.8}
+              activeOpacity={0.82}
               onPress={() => handleOpenNotification(item)}
               style={[
                 styles.card,
                 {
                   backgroundColor: item.read ? colors.surface : colors.primarySoft,
                   borderColor: item.read ? colors.border : colors.primaryBorder,
+                  borderLeftColor: item.read ? colors.border : color,
                 },
+                !item.read ? styles.unreadCard : null,
               ]}
             >
               <View style={styles.row}>
                 <View style={[styles.catIconBox, { backgroundColor: bg }]}>
-                  <Icon size={17} color={color} />
+                  <Icon size={18} color={color} />
                 </View>
                 <View style={styles.body}>
                   <View style={styles.cardTopRow}>
-                    <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={1}>
-                      {displayTitle}
-                    </Text>
+                    <View style={styles.titleRow}>
+                      {!item.read ? <View style={[styles.unreadDot, { backgroundColor: color }]} /> : null}
+                      <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={1}>
+                        {displayTitle}
+                      </Text>
+                    </View>
                     <View style={[styles.typeTag, { backgroundColor: bg }]}>
                       <Text style={[styles.typeTagText, { color }]}>{tag}</Text>
                     </View>
                   </View>
                   <Text style={[styles.msg, { color: colors.textSecondary }]}>{item.message}</Text>
-                  <Text style={[styles.time, { color: colors.textMuted }]}>
-                    {formatPostedDate(item.createdAt)} {!item.read ? '• Unread' : ''}
-                  </Text>
+                  <View style={styles.footerRow}>
+                    <Text style={[styles.time, { color: colors.textMuted }]}>
+                      {formatPostedDate(item.createdAt)} {!item.read ? '• New' : ''}
+                    </Text>
+                    <Text style={[styles.ctaLink, { color }]}>{cta} →</Text>
+                  </View>
                 </View>
               </View>
             </TouchableOpacity>
@@ -360,6 +473,24 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   markAllText: { fontSize: 13, fontWeight: '700' },
+  reliabilityBanner: {
+    marginTop: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  reliabilityTextCol: { flex: 1 },
+  reliabilityTitle: { fontSize: 13, fontWeight: '800', marginBottom: 2 },
+  reliabilitySub: { fontSize: 11.5, lineHeight: 16 },
+  reliabilityBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 9,
+  },
+  reliabilityBtnText: { color: '#ffffff', fontSize: 12, fontWeight: '800' },
   prefsCard: {
     marginTop: 10,
     borderRadius: 16,
@@ -390,12 +521,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   soundPillText: { fontSize: 12, fontWeight: '600' },
-  card: { borderRadius: 14, borderWidth: 1, padding: 13, marginBottom: 10 },
-  row: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  card: {
+    borderRadius: 15,
+    borderWidth: 1,
+    padding: 14,
+    marginBottom: 11,
+  },
+  unreadCard: {
+    borderLeftWidth: 4,
+  },
+  row: { flexDirection: 'row', gap: 11, alignItems: 'flex-start' },
   catIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    width: 38,
+    height: 38,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
@@ -405,13 +544,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 6,
-    marginBottom: 3,
+    gap: 8,
+    marginBottom: 4,
   },
-  cardTitle: { flex: 1, fontSize: 14, fontWeight: '800' },
-  typeTag: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
+  titleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  unreadDot: { width: 7, height: 7, borderRadius: 4 },
+  cardTitle: { flex: 1, fontSize: 14.2, fontWeight: '800' },
+  typeTag: { borderRadius: 7, paddingHorizontal: 8, paddingVertical: 3 },
   typeTagText: { fontSize: 10.5, fontWeight: '800' },
-  msg: { fontSize: 13.2, lineHeight: 19 },
-  time: { fontSize: 11.5, marginTop: 4 },
+  msg: { fontSize: 13.4, lineHeight: 19.5 },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  time: { fontSize: 11.5 },
+  ctaLink: { fontSize: 12, fontWeight: '800' },
   loaderPad: { paddingVertical: 40 },
 });

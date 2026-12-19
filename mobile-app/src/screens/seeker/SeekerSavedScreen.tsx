@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, FlatList, RefreshControl, ActivityIndicator, StyleSheet } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Bookmark } from 'lucide-react-native';
 import { apiClient } from '../../config/api';
@@ -10,6 +10,7 @@ import { useToast } from '../../context/ToastContext';
 import { AppHeader } from '../../components/AppHeader';
 import { JobCard } from '../../components/JobCard';
 import { EmptyState } from '../../components/FormPrimitives';
+import { emitDataSync, subscribeDataSync } from '../../utils/dataSync';
 import { extractErrorMessage } from '../../utils/helpers';
 import { RootStackParamList } from '../../navigation/types';
 
@@ -24,8 +25,9 @@ export const SeekerSavedScreen: React.FC = () => {
   const [appliedStatuses, setAppliedStatuses] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const loadedOnceRef = useRef(false);
 
-  const fetchSaved = useCallback(async () => {
+  const fetchSaved = useCallback(async (silent = false) => {
     try {
       const [savedRes, appsRes] = await Promise.all([
         apiClient.get<SavedJob[]>('/api/seeker/saved-jobs'),
@@ -35,6 +37,7 @@ export const SeekerSavedScreen: React.FC = () => {
         .map((s) => s.job)
         .filter((j): j is Job => Boolean(j && j.id));
       setSavedJobs(jobsList);
+      loadedOnceRef.current = true;
 
       const map: Record<number, string> = {};
       (appsRes.data || []).forEach((a) => {
@@ -44,7 +47,9 @@ export const SeekerSavedScreen: React.FC = () => {
       });
       setAppliedStatuses(map);
     } catch {
-      toast.error('Failed to load saved jobs');
+      if (!silent) {
+        toast.error('Failed to load saved jobs');
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -52,13 +57,25 @@ export const SeekerSavedScreen: React.FC = () => {
   }, [toast]);
 
   useEffect(() => {
-    fetchSaved();
+    fetchSaved(false);
+    return subscribeDataSync(['saved', 'applications', 'jobs', 'all'], () => {
+      fetchSaved(true);
+    });
   }, [fetchSaved]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (loadedOnceRef.current) {
+        fetchSaved(true);
+      }
+    }, [fetchSaved])
+  );
 
   const handleUnsave = async (jobId: number) => {
     try {
       await apiClient.post(`/api/seeker/save-job/${jobId}`);
       setSavedJobs((prev) => prev.filter((j) => j.id !== jobId));
+      emitDataSync('saved');
       toast.info('Removed from saved jobs');
     } catch {
       toast.error('Failed to update saved jobs');
@@ -69,6 +86,7 @@ export const SeekerSavedScreen: React.FC = () => {
     try {
       await apiClient.post(`/api/applications/${jobId}`);
       setAppliedStatuses((prev) => ({ ...prev, [jobId]: 'PENDING' }));
+      emitDataSync('applications', 'notifications');
       toast.success('Application submitted successfully!');
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Failed to apply'));

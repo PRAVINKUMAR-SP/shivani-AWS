@@ -4,6 +4,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Projections;
 import com.mongodb.client.model.ReplaceOptions;
+import com.mongodb.client.model.Sorts;
 import com.shivanitech.jobportal.model.Job;
 import com.shivanitech.jobportal.model.User;
 import com.shivanitech.jobportal.service.MongoDatabaseService;
@@ -104,9 +105,19 @@ public class JobRepository {
         }
     }
 
+    public List<LocalDateTime> findPostedDates() {
+        List<LocalDateTime> dates = new ArrayList<>();
+        for (Document doc : col().find().projection(Projections.include("postedAt"))) {
+            LocalDateTime dt = MongoCodec.toLocalDateTime(doc, "postedAt");
+            dates.add(dt != null ? dt : LocalDateTime.now());
+        }
+        return dates;
+    }
+
     private List<Job> findWithFilter(Bson filter) {
         List<Document> docs = new ArrayList<>();
-        var iterable = filter == null ? col().find() : col().find(filter);
+        var iterable = (filter == null ? col().find() : col().find(filter))
+                .sort(Sorts.descending("_id"));
         for (Document doc : iterable) {
             docs.add(doc);
         }

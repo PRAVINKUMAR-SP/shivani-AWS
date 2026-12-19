@@ -10,6 +10,7 @@ import { DashboardSkeleton } from '../components/PageLoader';
 import { toast } from 'react-toastify';
 import { getInitials, resolveAssetUrl } from '../utils/helpers';
 import PhoneInputWithCountry from '../components/PhoneInputWithCountry';
+import { subscribeLiveSync } from '../utils/liveSync';
 
 const SidebarItem = ({ icon: Icon, label, active, onClick, badgeCount }) => (
   <button
@@ -538,15 +539,21 @@ const JobSeekerDashboard = () => {
   }, [notifications]);
 
   useEffect(() => {
-    fetchJobs();
-    fetchApplications();
-    fetchSavedJobs();
-    fetchNotifications();
-    fetchStats();
-    fetchProfile();
-    axios.get('/api/test/status')
-      .then((res) => setTestCompleted(Boolean(res.data?.completed)))
-      .catch(() => {});
+    const syncAll = () => {
+      Promise.all([
+        fetchJobs(),
+        fetchApplications(),
+        fetchSavedJobs(),
+        fetchNotifications(),
+        fetchStats(),
+        fetchProfile(),
+        axios.get('/api/test/status')
+          .then((res) => setTestCompleted(Boolean(res.data?.completed)))
+          .catch(() => {})
+      ]);
+    };
+    syncAll();
+    return subscribeLiveSync(syncAll, { intervalMs: 25000, minGapMs: 1200 });
   }, []);
 
   useEffect(() => {
@@ -645,7 +652,7 @@ const JobSeekerDashboard = () => {
   const fetchSavedJobs = async () => {
     try {
       const res = await axios.get('/api/seeker/saved-jobs');
-      const ids = res.data.map(sj => sj.job.id);
+      const ids = (res.data || []).map(sj => sj.job?.id).filter(Boolean);
       setSavedJobs(ids);
       sessionStorage.setItem('js_saved', JSON.stringify(ids));
     } catch (err) {

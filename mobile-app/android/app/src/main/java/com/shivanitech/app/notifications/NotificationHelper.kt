@@ -1,6 +1,7 @@
 package com.shivanitech.app.notifications
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,9 +10,13 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.shivanitech.app.MainActivity
@@ -26,6 +31,17 @@ object NotificationHelper {
   const val EXTRA_TITLE = "shivani_notification_title"
   const val EXTRA_BODY = "shivani_notification_body"
 
+  private val LEGACY_CHANNEL_IDS = listOf(
+      "shivani_ch_welcome_v1",
+      "shivani_ch_jobs_v1",
+      "shivani_ch_status_v1",
+      "shivani_ch_admin_v1",
+      "shivani_ch_digest_v1"
+  )
+
+  @Volatile
+  private var cachedLargeIcon: Bitmap? = null
+
   data class ChannelSpec(
       val channelId: String,
       val name: String,
@@ -33,55 +49,73 @@ object NotificationHelper {
       val rawSoundRes: Int,
       val rawSoundName: String,
       val importance: Int,
+      val accentColor: Int,
+      val subText: String,
+      val categoryConstant: String,
       val vibrationPattern: LongArray
   )
 
   private fun specForCategory(category: String?): ChannelSpec {
     return when (category?.lowercase()) {
       "welcome" -> ChannelSpec(
-          channelId = "shivani_ch_welcome_v1",
+          channelId = "shivani_ch_welcome_v2",
           name = "Welcome & Onboarding",
           description = "First-time profile welcome notifications with distinct welcome chime",
           rawSoundRes = R.raw.shivani_welcome,
           rawSoundName = "shivani_welcome",
           importance = NotificationManager.IMPORTANCE_HIGH,
-          vibrationPattern = longArrayOf(0, 180, 90, 220)
+          accentColor = 0xFF059669.toInt(),
+          subText = "Welcome to Shivani Tech",
+          categoryConstant = NotificationCompat.CATEGORY_SOCIAL,
+          vibrationPattern = longArrayOf(0, 220, 90, 280)
       )
       "status" -> ChannelSpec(
-          channelId = "shivani_ch_status_v1",
+          channelId = "shivani_ch_status_v2",
           name = "Application Tracking & Status",
           description = "Live application tracking, shortlisting, acceptance, and test result updates",
           rawSoundRes = R.raw.shivani_status_update,
           rawSoundName = "shivani_status_update",
           importance = NotificationManager.IMPORTANCE_HIGH,
-          vibrationPattern = longArrayOf(0, 150, 80, 150, 80, 200)
+          accentColor = 0xFF4F46E5.toInt(),
+          subText = "Application Tracker",
+          categoryConstant = NotificationCompat.CATEGORY_STATUS,
+          vibrationPattern = longArrayOf(0, 180, 80, 180, 80, 260)
       )
       "admin" -> ChannelSpec(
-          channelId = "shivani_ch_admin_v1",
+          channelId = "shivani_ch_admin_v2",
           name = "Admin Activity Alerts",
           description = "Admin alerts for new users, new jobs, skill tests, and new applications",
           rawSoundRes = R.raw.shivani_admin_alert,
           rawSoundName = "shivani_admin_alert",
           importance = NotificationManager.IMPORTANCE_HIGH,
-          vibrationPattern = longArrayOf(0, 250, 100, 250)
+          accentColor = 0xFF7C3AED.toInt(),
+          subText = "Admin Alert",
+          categoryConstant = NotificationCompat.CATEGORY_MESSAGE,
+          vibrationPattern = longArrayOf(0, 260, 100, 260)
       )
       "digest" -> ChannelSpec(
-          channelId = "shivani_ch_digest_v1",
+          channelId = "shivani_ch_digest_v2",
           name = "Daily, Weekly & Monthly Digests",
           description = "Scheduled daily job alerts, weekly career roundups, and monthly digests",
           rawSoundRes = R.raw.shivani_digest,
           rawSoundName = "shivani_digest",
-          importance = NotificationManager.IMPORTANCE_DEFAULT,
-          vibrationPattern = longArrayOf(0, 220, 120, 160)
+          importance = NotificationManager.IMPORTANCE_HIGH,
+          accentColor = 0xFFD97706.toInt(),
+          subText = "Career Digest",
+          categoryConstant = NotificationCompat.CATEGORY_RECOMMENDATION,
+          vibrationPattern = longArrayOf(0, 240, 110, 200)
       )
       else -> ChannelSpec(
-          channelId = "shivani_ch_jobs_v1",
+          channelId = "shivani_ch_jobs_v2",
           name = "New Job Openings",
           description = "Instant alerts when new matching jobs are posted",
           rawSoundRes = R.raw.shivani_job_alert,
           rawSoundName = "shivani_job_alert",
           importance = NotificationManager.IMPORTANCE_HIGH,
-          vibrationPattern = longArrayOf(0, 200, 100, 180)
+          accentColor = 0xFF2563EB.toInt(),
+          subText = "New Job Opening",
+          categoryConstant = NotificationCompat.CATEGORY_RECOMMENDATION,
+          vibrationPattern = longArrayOf(0, 220, 90, 240)
       )
     }
   }
@@ -108,6 +142,12 @@ object NotificationHelper {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
 
+    for (legacyId in LEGACY_CHANNEL_IDS) {
+      if (manager.getNotificationChannel(legacyId) != null) {
+        manager.deleteNotificationChannel(legacyId)
+      }
+    }
+
     val audioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -123,6 +163,8 @@ object NotificationHelper {
           enableVibration(true)
           vibrationPattern = spec.vibrationPattern
           enableLights(true)
+          lightColor = spec.accentColor
+          setShowBadge(true)
           lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         manager.createNotificationChannel(channel)
@@ -136,6 +178,63 @@ object NotificationHelper {
           PackageManager.PERMISSION_GRANTED
     } else {
       true
+    }
+  }
+
+  fun canScheduleExactAlarms(context: Context): Boolean {
+    val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) am.canScheduleExactAlarms() else true
+  }
+
+  fun isBatteryOptimizationIgnored(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+    val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
+    return pm.isIgnoringBatteryOptimizations(context.packageName)
+  }
+
+  fun openReliabilitySettings(context: Context) {
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !isBatteryOptimizationIgnored(context)) {
+        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+          data = Uri.parse("package:${context.packageName}")
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+        return
+      }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms(context)) {
+        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+          data = Uri.parse("package:${context.packageName}")
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+        return
+      }
+      val appIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      context.startActivity(appIntent)
+    } catch (_: Exception) {
+      try {
+        val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+          data = Uri.parse("package:${context.packageName}")
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(fallback)
+      } catch (_: Exception) {
+      }
+    }
+  }
+
+  private fun getLargeIconBitmap(context: Context): Bitmap? {
+    cachedLargeIcon?.let { return it }
+    return try {
+      val bmp = BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+      cachedLargeIcon = bmp
+      bmp
+    } catch (_: Exception) {
+      null
     }
   }
 
@@ -165,6 +264,13 @@ object NotificationHelper {
       else -> "Notifications"
     }
 
+    val actionLabel = when (clickScreen) {
+      "JobDetails" -> "View Job"
+      "Track" -> "Open Tracker"
+      "Notifications" -> "View Alert"
+      else -> "Open App"
+    }
+
     val launchIntent = Intent(context, MainActivity::class.java).apply {
       flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
       putExtra(EXTRA_FROM_NOTIFICATION, true)
@@ -183,22 +289,37 @@ object NotificationHelper {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
+    val cleanTitle = title.trim().ifBlank { "Shivani Technologies" }
+    val cleanBody = body.trim()
+
     val builder = NotificationCompat.Builder(context, spec.channelId)
-        .setSmallIcon(R.mipmap.ic_launcher)
-        .setContentTitle(title)
-        .setContentText(body)
-        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-        .setAutoCancel(true)
-        .setPriority(
-            if (spec.importance == NotificationManager.IMPORTANCE_HIGH)
-              NotificationCompat.PRIORITY_HIGH
-            else
-              NotificationCompat.PRIORITY_DEFAULT
+        .setSmallIcon(R.drawable.ic_stat_shivani)
+        .setColor(spec.accentColor)
+        .setSubText(spec.subText)
+        .setContentTitle(cleanTitle)
+        .setContentText(cleanBody)
+        .setStyle(
+            NotificationCompat.BigTextStyle()
+                .setBigContentTitle(cleanTitle)
+                .bigText(cleanBody)
+                .setSummaryText("Shivani Technologies • ${spec.subText}")
         )
+        .setCategory(spec.categoryConstant)
+        .setAutoCancel(true)
+        .setOnlyAlertOnce(false)
+        .setWhen(System.currentTimeMillis())
+        .setShowWhen(true)
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setSound(soundUri(context, spec))
         .setVibrate(spec.vibrationPattern)
+        .setLights(spec.accentColor, 800, 1200)
         .setContentIntent(pendingIntent)
+        .addAction(0, actionLabel, pendingIntent)
+
+    getLargeIconBitmap(context)?.let { bmp ->
+      builder.setLargeIcon(bmp)
+    }
 
     manager.notify(displayId, builder.build())
   }

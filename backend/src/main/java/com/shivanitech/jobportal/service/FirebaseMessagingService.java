@@ -18,7 +18,7 @@ public class FirebaseMessagingService {
      * Send a push notification to a specific device token.
      */
     public String sendPushNotification(String targetToken, String title, String body, Map<String, String> data) {
-        return sendPushNotification(targetToken, title, body, "shivani_ch_jobs_v1", "shivani_job_alert", data);
+        return sendPushNotification(targetToken, title, body, "shivani_ch_jobs_v2", "shivani_job_alert", data);
     }
 
     /**
@@ -46,7 +46,10 @@ public class FirebaseMessagingService {
 
         AndroidNotification.Builder androidNotifBuilder = AndroidNotification.builder()
                 .setTitle(title)
-                .setBody(body);
+                .setBody(body)
+                .setColor("#2563EB")
+                .setIcon("ic_stat_shivani")
+                .setVisibility(AndroidNotification.Visibility.PUBLIC);
 
         if (channelId != null && !channelId.isBlank()) {
             androidNotifBuilder.setChannelId(channelId);

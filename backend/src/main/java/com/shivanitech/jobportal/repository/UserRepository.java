@@ -2,6 +2,7 @@ package com.shivanitech.jobportal.repository;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Projections;
 import com.mongodb.client.model.ReplaceOptions;
 import com.shivanitech.jobportal.model.Role;
 import com.shivanitech.jobportal.model.User;
@@ -78,6 +79,20 @@ public class UserRepository {
 
     public long count() {
         return col().countDocuments();
+    }
+
+    public long countByRole(Role role) {
+        if (role == null) return 0L;
+        return col().countDocuments(Filters.eq("role", role.name()));
+    }
+
+    public List<LocalDateTime> findCreatedDates() {
+        List<LocalDateTime> dates = new ArrayList<>();
+        for (Document doc : col().find().projection(Projections.include("createdAt"))) {
+            LocalDateTime dt = MongoCodec.toLocalDateTime(doc, "createdAt");
+            dates.add(dt != null ? dt : LocalDateTime.now());
+        }
+        return dates;
     }
 
     public Optional<User> findByEmail(String email) {

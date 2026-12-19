@@ -69,8 +69,8 @@ public class AdminController {
     @GetMapping("/stats")
     public ResponseEntity<?> getStats(Principal principal) {
         long totalUsers = userRepository.count();
-        long totalSeekers = userRepository.findAll().stream().filter(u -> u.getRole() == Role.SEEKER).count();
-        long totalEmployers = userRepository.findAll().stream().filter(u -> u.getRole() == Role.EMPLOYER).count();
+        long totalSeekers = userRepository.countByRole(Role.SEEKER);
+        long totalEmployers = userRepository.countByRole(Role.EMPLOYER);
         long totalJobs = jobRepository.count();
         long totalApplications = applicationRepository.count();
 
@@ -86,16 +86,16 @@ public class AdminController {
 
     @GetMapping("/graph-stats")
     public ResponseEntity<?> getGraphStats(Principal principal) {
-        List<String> jobDates = jobRepository.findAll().stream()
-            .map(j -> j.getPostedAt() != null ? j.getPostedAt().toString() : LocalDateTime.now().toString())
-            .collect(Collectors.toList());
-            
-        List<String> appDates = applicationRepository.findAll().stream()
-            .map(a -> a.getAppliedAt() != null ? a.getAppliedAt().toString() : LocalDateTime.now().toString())
+        List<String> jobDates = jobRepository.findPostedDates().stream()
+            .map(LocalDateTime::toString)
             .collect(Collectors.toList());
 
-        List<String> userDates = userRepository.findAll().stream()
-            .map(u -> u.getCreatedAt() != null ? u.getCreatedAt().toString() : LocalDateTime.now().toString())
+        List<String> appDates = applicationRepository.findAppliedDates().stream()
+            .map(LocalDateTime::toString)
+            .collect(Collectors.toList());
+
+        List<String> userDates = userRepository.findCreatedDates().stream()
+            .map(LocalDateTime::toString)
             .collect(Collectors.toList());
 
         Map<String, List<String>> graphData = new HashMap<>();
@@ -187,33 +187,24 @@ public class AdminController {
     public ResponseEntity<?> getAllJobs(Principal principal) {
         List<Map<String, Object>> jobsList = new ArrayList<>();
         List<Job> jobs = jobRepository.findAll();
+        Map<Long, long[]> appSummaries = applicationRepository.getJobApplicationSummaries();
         for (Job job : jobs) {
             Map<String, Object> map = new HashMap<>();
             map.put("id", job.getId());
             map.put("title", job.getTitle());
             map.put("company", job.getCompany());
             map.put("postedAt", job.getPostedAt());
-            
-            // Get employer name
+
             String employerName = "Unknown";
-            if (job.getEmployer() != null && job.getEmployer().getId() != null) {
-                Optional<User> employer = userRepository.findById(job.getEmployer().getId());
-                if (employer.isPresent()) {
-                    employerName = employer.get().getName();
-                }
+            if (job.getEmployer() != null && job.getEmployer().getName() != null && !job.getEmployer().getName().isBlank()) {
+                employerName = job.getEmployer().getName();
             }
             map.put("employerName", employerName);
-            
-            // Get applicants count
-            List<Application> apps = applicationRepository.findByJobId(job.getId());
-            map.put("applicantsCount", apps.size());
-            
-            // Get selected count
-            long selectedCount = apps.stream()
-                .filter(a -> "ACCEPTED".equalsIgnoreCase(a.getStatus()))
-                .count();
-            map.put("selectedCount", selectedCount);
-            
+
+            long[] counts = job.getId() != null ? appSummaries.get(job.getId()) : null;
+            map.put("applicantsCount", counts != null ? counts[0] : 0L);
+            map.put("selectedCount", counts != null ? counts[1] : 0L);
+
             jobsList.add(map);
         }
         return ResponseEntity.ok(jobsList);

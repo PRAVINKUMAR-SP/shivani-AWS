@@ -3,6 +3,7 @@ package com.shivanitech.app.notifications
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.PowerManager
 import java.util.concurrent.Executors
 
 class NotificationAlarmReceiver : BroadcastReceiver() {
@@ -55,10 +56,22 @@ class NotificationAlarmReceiver : BroadcastReceiver() {
       NotificationScheduler.ACTION_BG_SYNC -> {
         val pendingResult = goAsync()
         executor.execute {
+          val pm = appCtx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+          val wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ShivaniTech:BgSyncAlarm")?.apply {
+            setReferenceCounted(false)
+            acquire(45_000L)
+          }
           try {
+            NotificationStore.setNextBgSyncMs(appCtx, 0L)
             NotificationScheduler.syncAndNotifyNow(appCtx)
-            NotificationScheduler.scheduleNextBackgroundSyncAlarm(appCtx)
+            NotificationScheduler.scheduleNextBackgroundSyncAlarm(appCtx, force = true)
           } finally {
+            try {
+              if (wakeLock?.isHeld == true) {
+                wakeLock.release()
+              }
+            } catch (_: Exception) {
+            }
             pendingResult.finish()
           }
         }
@@ -74,6 +87,11 @@ class NotificationAlarmReceiver : BroadcastReceiver() {
           else -> "DAILY"
         }
         executor.execute {
+          val pm = appCtx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+          val wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ShivaniTech:DigestAlarm")?.apply {
+            setReferenceCounted(false)
+            acquire(45_000L)
+          }
           try {
             val expectedType = "${cadence}_DIGEST"
             val summary = NotificationScheduler.syncAndNotifyNow(appCtx, expectedType)
@@ -114,6 +132,12 @@ class NotificationAlarmReceiver : BroadcastReceiver() {
 
             NotificationScheduler.rescheduleDigestAlarms(appCtx)
           } finally {
+            try {
+              if (wakeLock?.isHeld == true) {
+                wakeLock.release()
+              }
+            } catch (_: Exception) {
+            }
             pendingResult.finish()
           }
         }

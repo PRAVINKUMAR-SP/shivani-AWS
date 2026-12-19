@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -31,6 +31,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { AppHeader } from '../../components/AppHeader';
 import { PrimaryButton } from '../../components/FormPrimitives';
+import { subscribeDataSync } from '../../utils/dataSync';
 import { calculateProfileCompletion, getInitials, resolveAssetUrl } from '../../utils/helpers';
 import { RootStackParamList } from '../../navigation/types';
 
@@ -43,21 +44,32 @@ export const SeekerProfileScreen: React.FC = () => {
 
   const [profile, setProfile] = useState<UserProfile>({ name: user?.name || '' });
   const [refreshing, setRefreshing] = useState(false);
+  const loadedOnceRef = useRef(false);
 
   const loadProfile = useCallback(async () => {
     try {
       const res = await apiClient.get<UserProfile>('/api/users/profile');
       if (res.data) {
         setProfile(res.data);
+        loadedOnceRef.current = true;
       }
     } finally {
       setRefreshing(false);
     }
   }, []);
 
+  useEffect(() => {
+    loadProfile();
+    return subscribeDataSync(['profile', 'all'], () => {
+      loadProfile();
+    });
+  }, [loadProfile]);
+
   useFocusEffect(
     useCallback(() => {
-      loadProfile();
+      if (loadedOnceRef.current) {
+        loadProfile();
+      }
     }, [loadProfile])
   );
 

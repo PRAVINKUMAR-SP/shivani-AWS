@@ -20,6 +20,8 @@ import java.util.concurrent.atomic.AtomicInteger
 object NotificationScheduler {
   private const val BASE_URL = "https://shivanitech.in"
   private const val JOB_SYNC_ID = 7101
+  private const val JOB_ONESHOT_SYNC_ID = 7102
+  private const val BG_SYNC_INTERVAL_MS = 2 * 60 * 1000L
 
   private const val REQ_WELCOME = 8101
   private const val REQ_DAILY = 8102
@@ -112,12 +114,16 @@ object NotificationScheduler {
   fun scheduleAllPeriodicWork(context: Context) {
     NotificationHelper.ensureAllChannels(context)
     scheduleJobService(context)
-    scheduleNextBackgroundSyncAlarm(context)
+    scheduleOneShotFallbackJob(context)
+    scheduleNextBackgroundSyncAlarm(context, force = false)
     rescheduleDigestAlarms(context)
   }
 
   fun scheduleJobService(context: Context) {
     val scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler ?: return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && scheduler.getPendingJob(JOB_SYNC_ID) != null) {
+      return
+    }
     val component = ComponentName(context, NotificationSyncJobService::class.java)
     val job = JobInfo.Builder(JOB_SYNC_ID, component)
         .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
@@ -127,9 +133,28 @@ object NotificationScheduler {
     scheduler.schedule(job)
   }
 
-  fun scheduleNextBackgroundSyncAlarm(context: Context) {
+  fun scheduleOneShotFallbackJob(context: Context) {
+    val scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler ?: return
+    val component = ComponentName(context, NotificationSyncJobService::class.java)
+    val job = JobInfo.Builder(JOB_ONESHOT_SYNC_ID, component)
+        .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+        .setPersisted(true)
+        .setMinimumLatency(90_000L)
+        .setOverrideDeadline(180_000L)
+        .build()
+    scheduler.schedule(job)
+  }
+
+  fun scheduleNextBackgroundSyncAlarm(context: Context, force: Boolean = false) {
+    val now = System.currentTimeMillis()
+    val scheduledFor = NotificationStore.getNextBgSyncMs(context)
+    if (!force && scheduledFor > now + 5_000L && scheduledFor <= now + BG_SYNC_INTERVAL_MS + 60_000L) {
+      return
+    }
+    val nextTrigger = now + BG_SYNC_INTERVAL_MS
     val intent = Intent(context, NotificationAlarmReceiver::class.java).setAction(ACTION_BG_SYNC)
-    setWakeAlarm(context, System.currentTimeMillis() + 15 * 60 * 1000L, REQ_BG_SYNC, intent)
+    setWakeAlarm(context, nextTrigger, REQ_BG_SYNC, intent)
+    NotificationStore.setNextBgSyncMs(context, nextTrigger)
   }
 
   fun rescheduleDigestAlarms(context: Context) {
@@ -356,12 +381,16 @@ object NotificationScheduler {
   private fun httpGet(urlStr: String, bearerToken: String?): String? {
     var conn: HttpURLConnection? = null
     return try {
-      val url = URL(urlStr)
+      val sep = if (urlStr.contains("?")) "&" else "?"
+      val url = URL("${urlStr}${sep}_t=${System.currentTimeMillis()}")
       conn = (url.openConnection() as HttpURLConnection).apply {
         requestMethod = "GET"
         connectTimeout = 10_000
-        readTimeout = 10_000
+        readTimeout = 12_000
+        useCaches = false
         setRequestProperty("Accept", "application/json")
+        setRequestProperty("Cache-Control", "no-cache")
+        setRequestProperty("Pragma", "no-cache")
         if (!bearerToken.isNullOrBlank()) {
           setRequestProperty("Authorization", "Bearer $bearerToken")
         }

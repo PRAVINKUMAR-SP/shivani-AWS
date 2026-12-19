@@ -1,6 +1,7 @@
 import { DeviceEventEmitter, NativeModules, Platform } from 'react-native';
 import { apiClient } from '../config/api';
 import { isSeekerAccessRole, Job, NotificationItem, UserSession } from '../types/models';
+import { emitDataSync } from './dataSync';
 
 export type NotificationSoundCategory = 'welcome' | 'job' | 'status' | 'admin' | 'digest';
 
@@ -17,6 +18,12 @@ export interface DigestSchedules {
   daily: boolean;
   weekly: boolean;
   monthly: boolean;
+}
+
+export interface NotificationReliabilityStatus {
+  notificationsEnabled: boolean;
+  batteryUnrestricted: boolean;
+  exactAlarmsAllowed: boolean;
 }
 
 interface NativeNotificationBridge {
@@ -56,6 +63,8 @@ interface NativeNotificationBridge {
   ) => void;
   syncNotificationsNow?: () => Promise<number>;
   getInitialNotificationClick?: () => Promise<NotificationClickPayload | null>;
+  getReliabilityStatus?: () => Promise<NotificationReliabilityStatus>;
+  openReliabilitySettings?: () => void;
 }
 
 const getBridge = (): NativeNotificationBridge | null => {
@@ -221,6 +230,22 @@ export async function updateDigestSchedules(schedules: DigestSchedules): Promise
   }
 }
 
+export async function getNotificationReliabilityStatus(): Promise<NotificationReliabilityStatus> {
+  const bridge = getBridge();
+  if (!bridge?.getReliabilityStatus) {
+    return { notificationsEnabled: true, batteryUnrestricted: true, exactAlarmsAllowed: true };
+  }
+  try {
+    return await bridge.getReliabilityStatus();
+  } catch {
+    return { notificationsEnabled: true, batteryUnrestricted: true, exactAlarmsAllowed: true };
+  }
+}
+
+export function openNotificationReliabilitySettings(): void {
+  getBridge()?.openReliabilitySettings?.();
+}
+
 export function previewSoundNotification(
   category: NotificationSoundCategory,
   delayedSeconds = 0
@@ -331,8 +356,12 @@ export async function syncForegroundNotifications(
         }
 
         if (maxId > lastJsSeenNotificationId) {
+          const hadPrevNotif = lastJsSeenNotificationId > 0;
           lastJsSeenNotificationId = maxId;
           bridge?.updateLastSeenIds?.(maxId, 0);
+          if (hadPrevNotif) {
+            emitDataSync('notifications');
+          }
         }
       }
     } catch {
@@ -361,8 +390,12 @@ export async function syncForegroundNotifications(
         }
       }
       if (maxJobId > lastJsSeenJobId) {
+        const hadPrevJobs = lastJsSeenJobId > 0;
         lastJsSeenJobId = maxJobId;
         bridge?.updateLastSeenIds?.(0, maxJobId);
+        if (hadPrevJobs) {
+          emitDataSync('jobs');
+        }
       }
     }
   } catch {

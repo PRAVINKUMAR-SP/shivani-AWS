@@ -24,6 +24,13 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     localStorage.removeItem('token');
     localStorage.removeItem('user_info');
+    try {
+      Object.keys(sessionStorage).forEach((key) => {
+        if (key.startsWith('emp_') || key.startsWith('js_') || key.startsWith('admin_')) {
+          sessionStorage.removeItem(key);
+        }
+      });
+    } catch {}
     delete axios.defaults.headers.common['Authorization'];
   }, []);
 

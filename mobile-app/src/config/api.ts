@@ -4,8 +4,37 @@ export const API_BASE_URL = 'https://shivanitech.in';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 25000,
+  timeout: 18000,
 });
+
+apiClient.interceptors.request.use((config) => {
+  const method = (config.method || 'get').toLowerCase();
+  if (method === 'get') {
+    config.headers = config.headers || {};
+    config.headers['Cache-Control'] = 'no-cache';
+    config.headers.Pragma = 'no-cache';
+  }
+  return config;
+});
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error?.config as
+      | (typeof error.config & { _retried?: boolean })
+      | undefined;
+    const method = (config?.method || '').toLowerCase();
+    const status: number | undefined = error?.response?.status;
+    const isTransient = !status || status === 502 || status === 503 || status === 504;
+
+    if (config && method === 'get' && !config._retried && isTransient) {
+      config._retried = true;
+      await new Promise<void>((resolve) => setTimeout(() => resolve(), 600));
+      return apiClient.request(config);
+    }
+    return Promise.reject(error);
+  }
+);
 
 export function setAuthHeader(token: string | null) {
   if (token) {
