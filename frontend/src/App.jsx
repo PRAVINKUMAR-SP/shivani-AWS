@@ -27,6 +27,8 @@ const ContactPage = lazy(() => import('./pages/ContactPage'));
 const TestPage = lazy(() => import('./pages/TestPage'));
 const MobileAuth = lazy(() => import('./pages/MobileAuth'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const CareerGuidesPage = lazy(() => import('./pages/CareerGuidesPage'));
+const CareerGuideDetails = lazy(() => import('./pages/CareerGuideDetails'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function ScrollAndTrack() {
@@ -83,6 +85,14 @@ function AnimatedRoutes({ onOpenAuth }) {
           <Route path="/react-developer-jobs-in-chennai" element={<JobCategory presetSlug="react-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
           <Route path="/java-developer-jobs-in-chennai" element={<JobCategory presetSlug="java-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
           <Route path="/work-from-home-jobs-in-chennai" element={<JobCategory presetSlug="work-from-home-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs-in-omr-chennai" element={<JobCategory presetSlug="jobs-in-omr-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs-in-t-nagar-chennai" element={<JobCategory presetSlug="jobs-in-t-nagar-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs-in-velachery-chennai" element={<JobCategory presetSlug="jobs-in-velachery-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs-in-guindy-chennai" element={<JobCategory presetSlug="jobs-in-guindy-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs-in-tambaram-chennai" element={<JobCategory presetSlug="jobs-in-tambaram-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs-in-ambattur-villivakkam-chennai" element={<JobCategory presetSlug="jobs-in-ambattur-villivakkam-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/career-guides" element={<CareerGuidesPage />} />
+          <Route path="/career-guides/:slug" element={<CareerGuideDetails />} />
           <Route path="/jobs/chennai" element={<Navigate to="/jobs-in-chennai" replace />} />
           <Route path="/jobs/fresher" element={<Navigate to="/fresher-jobs-in-chennai" replace />} />
           <Route path="/jobs/software-developer" element={<Navigate to="/software-developer-jobs-in-chennai" replace />} />

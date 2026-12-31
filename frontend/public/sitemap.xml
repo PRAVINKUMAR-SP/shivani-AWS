@@ -46,6 +46,61 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://shivanitech.in/jobs-in-omr-chennai</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/jobs-in-t-nagar-chennai</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/jobs-in-velachery-chennai</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/jobs-in-guindy-chennai</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/jobs-in-tambaram-chennai</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/jobs-in-ambattur-villivakkam-chennai</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/career-guides</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/career-guides/fresher-it-job-guide-chennai</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/career-guides/java-spring-boot-interview-questions-chennai</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/career-guides/react-frontend-interview-prep-chennai</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shivanitech.in/career-guides/chennai-it-hubs-salary-commute-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://shivanitech.in/companies</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

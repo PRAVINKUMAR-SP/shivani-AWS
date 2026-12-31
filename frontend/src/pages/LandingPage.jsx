@@ -295,6 +295,17 @@ const LandingPage = ({ onLoginClick }) => {
               <CategoryChip key={index} icon={category.icon} label={category.label} to={category.to} />
             ))}
           </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+            <span className="font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1">Chennai Hubs:</span>
+            <Link to="/jobs-in-omr-chennai" className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600">OMR</Link>
+            <Link to="/jobs-in-guindy-chennai" className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600">Guindy</Link>
+            <Link to="/jobs-in-velachery-chennai" className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600">Velachery</Link>
+            <Link to="/jobs-in-t-nagar-chennai" className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600">T. Nagar</Link>
+            <Link to="/jobs-in-tambaram-chennai" className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600">Tambaram</Link>
+            <Link to="/jobs-in-ambattur-villivakkam-chennai" className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600">Ambattur &amp; Villivakkam</Link>
+            <Link to="/career-guides" className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800/60 font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100">Career Guides</Link>
+          </div>
         </div>
       </section>
 

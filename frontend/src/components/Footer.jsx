@@ -62,23 +62,25 @@ const Footer = () => {
           <ul className="space-y-0.5 sm:space-y-1 text-sm text-slate-400">
             <li><Link to="/" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Home</Link></li>
             <li><Link to="/jobs" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Explore Jobs</Link></li>
+            <li><Link to="/career-guides" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Career Guides</Link></li>
             <li><Link to="/companies" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Top Companies</Link></li>
             <li><Link to="/services" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Our Services</Link></li>
             <li><Link to="/financial" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Financial Tools</Link></li>
+            <li><Link to="/contact" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Help &amp; Contact</Link></li>
           </ul>
         </div>
 
-        {/* Column 3: Career Categories & Support */}
+        {/* Column 3: Chennai Hubs & Career Tracks */}
         <div>
-          <h4 className="text-white font-bold mb-2 sm:mb-3 tracking-wider text-xs sm:text-sm uppercase">Chennai &amp; Careers</h4>
+          <h4 className="text-white font-bold mb-2 sm:mb-3 tracking-wider text-xs sm:text-sm uppercase">Chennai Jobs &amp; Hubs</h4>
           <ul className="space-y-0.5 sm:space-y-1 text-sm text-slate-400">
             <li><Link to="/jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Jobs in Chennai</Link></li>
             <li><Link to="/it-jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">IT Jobs in Chennai</Link></li>
             <li><Link to="/fresher-jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Freshers Jobs in Chennai</Link></li>
-            <li><Link to="/react-developer-jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">React Developer Chennai</Link></li>
-            <li><Link to="/java-developer-jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Java Developer Chennai</Link></li>
+            <li><Link to="/jobs-in-omr-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Jobs in OMR &amp; Sholinganallur</Link></li>
+            <li><Link to="/jobs-in-guindy-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Jobs in Guindy &amp; Velachery</Link></li>
+            <li><Link to="/jobs-in-tambaram-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Jobs in Tambaram &amp; Villivakkam</Link></li>
             <li><Link to="/test" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Skill Assessments</Link></li>
-            <li><Link to="/contact" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Help &amp; Contact</Link></li>
           </ul>
         </div>
 

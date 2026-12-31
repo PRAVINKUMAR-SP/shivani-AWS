@@ -257,3 +257,33 @@ export function buildLocalBusinessContactSchema() {
     areaServed: ['Chennai', 'Tamil Nadu', 'India'],
   };
 }
+
+export function buildArticleSchema(guide) {
+  const path = `/career-guides/${guide.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.h1,
+    description: guide.description,
+    datePublished: guide.datePublished,
+    dateModified: guide.datePublished,
+    image: ORG_LOGO,
+    author: {
+      '@type': 'Organization',
+      name: 'Shivani Technologies',
+      url: SITE_URL,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Shivani Technologies',
+      logo: {
+        '@type': 'ImageObject',
+        url: ORG_LOGO,
+      },
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `${SITE_URL}${path}`,
+    },
+  };
+}

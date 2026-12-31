@@ -1,77 +1,82 @@
-# Shivani Technologies (`shivanitech.in`) — Complete Keyword SEO, SSR & Growth Plan
+# Shivani Technologies (`shivanitech.in`) — Competitor, Location SEO, Backlinks & Growth Plan
 
-This guide covers the **Chennai Keyword-Based SEO Architecture**, **Server-Side HTML & Schema Rendering (`SpaController` + `SeoRenderService`)**, **Automatic Job Expiry & Sitemap Updates**, **Google Search Console**, **Google Tag Manager (`GTM-5S38R4J5`)**, **Competitor & Backlink Strategy**, and **Weekly Keyword Ranking Monitoring**.
+This playbook pairs what is now live in code (**Chennai Role Pages**, **Chennai Micro-Location Pages**, **Career Guides Hub**, **SSR HTML + Schema Rendering**, **Job Expiry Lifecycle**, and **Google Tag Manager `GTM-5S38R4J5`**) with ongoing off-page execution and weekly **Google Search Console** monitoring.
 
 ---
 
-## 1. Keyword Strategy & Dedicated SEO Landing Pages
+## 1. Live Competitor Keyword Analysis (Chennai SERP Landscape)
 
-Instead of targeting every search term on the homepage (which causes keyword cannibalization), each core Chennai search intent has a dedicated, canonical landing page with unique titles, descriptions, headings, salary benchmarks, eligibility info, live filtered openings, and `FAQPage` JSON-LD:
+Based on live search analysis across `Jobs in Chennai`, `IT Jobs in Chennai`, `Freshers Jobs in Chennai`, `React Developer Jobs in Chennai`, and `Java Developer Jobs in Chennai`, the ranking websites above `shivanitech.in` fall into four tiers:
 
-| Priority | Target Keyword | Canonical URL | Page Title |
+| Competitor Category | Websites Currently Ranking | What They Do Well | Where `shivanitech.in` Can Outperform |
 | :--- | :--- | :--- | :--- |
-| **Primary** | `Jobs in Chennai` | `/jobs-in-chennai` | `Jobs in Chennai – Latest IT & Fresher Jobs \| Shivani Technologies` |
-| **High** | `IT Jobs in Chennai` | `/it-jobs-in-chennai` | `IT Jobs in Chennai – Software, Cloud & Tech Careers \| Shivani Technologies` |
-| **High** | `Freshers Jobs in Chennai` | `/fresher-jobs-in-chennai` | `Freshers Jobs in Chennai – Entry-Level IT & Graduate Roles \| Shivani Technologies` |
-| **High** | `Software Developer Jobs in Chennai` | `/software-developer-jobs-in-chennai` | `Software Developer Jobs in Chennai – Full Stack & Backend \| Shivani Technologies` |
-| **Medium** | `React Developer Jobs in Chennai` | `/react-developer-jobs-in-chennai` | `React JS Developer Jobs in Chennai – Frontend Careers \| Shivani Technologies` |
-| **Medium** | `Java Developer Jobs in Chennai` | `/java-developer-jobs-in-chennai` | `Java Developer Jobs in Chennai – Spring Boot & Backend \| Shivani Technologies` |
-| **Medium** | `Work From Home Jobs in Chennai` | `/work-from-home-jobs-in-chennai` | `Work From Home Jobs in Chennai – Remote & Hybrid IT Roles \| Shivani Technologies` |
+| **National Aggregators** | `Naukri.com`, `LinkedIn`, `in.indeed.com`, `Shine.com`, `simplyhired.co.in` | Massive index volume, high domain authority, saved job alerts | Often cluttered with old/reposted listings and generic snippets. We differentiate via explicit `expiresAt` job hygiene (HTTP `410` on expired jobs), direct verified hiring, and zero paywalls. |
+| **Tech & Startup Niche Boards** | `Instahyre`, `Cutshort`, `Hirist`, `weekday.works` | Strong React/Java startup curation and clean UI | Heavily skewed toward senior product engineers in Bengaluru/remote. We target Chennai freshers & 0–5 yr React/Java talent with free timed `/test` skill verification. |
+| **Fresher & Local Mobile Portals** | `apna.co`, `WorkIndia`, `TCS iON NQT`, `builtinchennai.in` | App-first discovery and Chennai-specific startup branding | Limited technical assessment validation for software stacks. We pair native Android app (`shivani-app.apk`) notifications with role + corridor landing pages and domain tests. |
+| **Government Portals** | `ncs.gov.in`, `tnprivatejobs.tn.gov.in` | Official trust and local TN private-sector employer base | Outdated UX and minimal developer career prep content. We deliver modern mobile UX, `JobPosting` rich results, and practical interview/fresher guides. |
 
-Legacy routes (`/jobs/chennai`, `/jobs/fresher`, `/jobs/software-developer`, `/jobs/java-developer`, `/jobs/category/remote`) and trailing-slash variants (`/.../`) automatically issue single-hop **HTTP `301` redirects** (`ApiNoCacheFilter.java`) to these canonical URLs.
-
----
-
-## 2. React SEO Server-Side HTML Rendering & Dynamic Schema Architecture
-
-### A. Server-Side HTML & `<head>` Rendering (`SpaController.java` + `SeoRenderService.java`)
-- Spring Boot renders per-route `<title>`, `<meta name="description">`, `<meta name="keywords">`, `<link rel="canonical">`, `robots`, Open Graph / Twitter cards, Schema.org JSON-LD (`data-ssr-seo="true"`), and semantic `<main>` body HTML directly into the initial HTTP response before React mounts.
-- When React mounts `<Seo />` (`frontend/src/components/Seo.jsx`), React cleans up `[data-ssr-seo="true"]` tags synchronously via `useLayoutEffect` so client-side navigation never produces duplicate metadata or duplicate JSON-LD tags.
-
-### B. Dynamic `JobPosting` Schema & Automatic Job Expiry
-- Every active job page (`/jobs/{id}-{slug}`) emits Google-compliant `JobPosting` JSON-LD (`SeoRenderService.java` + `seoSchemas.js`) with:
-  - Actual employer name & logo (`hiringOrganization`)
-  - Actual `jobLocation` (plus `TELECOMMUTE` for remote postings)
-  - Parsed numeric `baseSalary` (`INR`, `YEAR`/`MONTH`, single or `minValue`/`maxValue`, omitted automatically if salary text has no numeric amount)
-  - `datePosted` and `validThrough` (`expiresAt` date chosen by employer, defaulting to 45 days after posting)
-- **Automatic SEO Updates & Expiry Hygiene**:
-  - Publishing, updating, or deleting a job in `JobController.java` immediately reflects on `/jobs`, Chennai landing pages, SSR HTML, and `/sitemap.xml` (5-minute cache).
-  - Expired or paused jobs automatically drop from `JobRepository.findActiveJobs()`, `SitemapService`, and `PublicController`, are marked inactive hourly by `JobLifecycleScheduler.java`, and return **HTTP `410 Gone`** with `noindex, nofollow` and no `JobPosting` JSON-LD.
+### Actionable Competitor Takeaways
+- Avoid fighting `Naukri.com` head-on for ultra-broad national queries; win **hyper-local + role-specific Chennai searches** and **fresher + stack prep intent** where national aggregators show thin snippet templates.
+- Update job expiry dates diligently and encourage partner employers to include **actual numeric salary ranges** (`4-6 LPA`) and **key skill tags** (`React`, `Java`, `Spring Boot`), which improves Google for Jobs visibility and CTR over `"Not Disclosed"` listings.
 
 ---
 
-## 3. Competitor Analysis & Backlink Roadmap
+## 2. Search Intent Optimization & Content Marketing (`/career-guides`)
 
-### Competitors vs `shivanitech.in`
-- **National Portals (`Naukri.com`, `LinkedIn India`, `Indeed`, `Foundit`)**: High authority on broad national queries (`jobs India`), cluttered with sponsored listings.
-- **Fresher Platforms (`Internshala`, `Freshersworld`)**: Popular with campus graduates; limited regional employer verification.
-- **How We Win**: Hyper-local Villivakkam/Chennai focus (`EmploymentAgency` schema + 7 dedicated Chennai keyword pages), Google for Jobs `JobPosting` eligibility, integrated domain skill tests (`/test`), native Android app alerts (`shivani-app.apk`), and strict expiry hygiene.
+| Page URL | Search Intent Targeted | Supporting Internal Links |
+| :--- | :--- | :--- |
+| `/jobs-in-chennai` | Broad Chennai job discovery (`Jobs in Chennai`) | Links to all 6 role pages, 6 location hubs, `/test`, `/career-guides` |
+| `/career-guides` | Educational & job-prep hub (`Career Guides`) | Links to all 4 articles + `/jobs-in-chennai` + `/test` |
+| `/career-guides/fresher-it-job-guide-chennai` | Informational/pre-apply (`fresher IT job guide Chennai`) | Links to `/fresher-jobs-in-chennai`, `/jobs-in-guindy-chennai`, `/jobs-in-tambaram-chennai`, `/test` |
+| `/career-guides/java-spring-boot-interview-questions-chennai` | Interview prep (`Java interview questions Chennai`) | Links to `/java-developer-jobs-in-chennai`, `/software-developer-jobs-in-chennai`, `/test` |
+| `/career-guides/react-frontend-interview-prep-chennai` | Interview prep (`React interview questions Chennai`) | Links to `/react-developer-jobs-in-chennai`, `/jobs-in-omr-chennai`, `/test` |
+| `/career-guides/chennai-it-hubs-salary-commute-guide` | Commute & locality planning (`Chennai IT hubs`) | Links to all 6 Chennai micro-location pages |
 
-### High-Authority Backlink Plan
-1. **Google Business Profile & Local Citations**: Verify **Shivani Technologies** in Villivakkam, Chennai (`600049`) linking to `https://shivanitech.in/jobs-in-chennai` and keep identical NAP across Justdial, Sulekha, IndiaMART, Clutch, GoodFirms, and AmbitionBox.
-2. **Chennai Engineering College Placement Cells**: Partner with Anna University affiliated colleges and local academies for fresher drives & practice skill tests (`/test` -> `/fresher-jobs-in-chennai`).
-3. **Employer Careers Links**: Registered partner employers link their careers sections directly to their active job listings on `shivanitech.in`.
-4. **Tech & App Directories**: Maintain active links on LinkedIn Company Page, GitHub (`PRAVINKUMAR-SP`), Crunchbase, and StartupIndia.
-
----
-
-## 4. Google Search Console & Google Tag Manager (`GTM-5S38R4J5`)
-
-- **Search Console**: Verification file [googlef152ae70b4d76ae9.html](file:///c:/Users/pravi/OneDrive/Desktop/Shivani-Tech/frontend/public/googlef152ae70b4d76ae9.html) is deployed. Verify domain property `shivanitech.in`, submit `https://shivanitech.in/sitemap.xml`, and inspect `/jobs-in-chennai`, `/react-developer-jobs-in-chennai`, and an active `/jobs/{id}-{slug}` page with Google's Rich Results Test.
-- **Google Tag Manager (`GTM-5S38R4J5`)**: Installed in `frontend/index.html`; `frontend/src/utils/analytics.js` pushes `page_view`, `search_jobs`, `apply_job`, `download_app`, `start_skill_test`, `complete_skill_test`, and `submit_contact` events to `window.dataLayer`. Publish a GA4 Google Tag inside `GTM-5S38R4J5` triggered on **Initialization - All Pages** plus any Custom Event tags you want tracked.
+**Next Content Expansion Ideas** (maintain 1 new high-quality original guide every 2 weeks):
+- *2026 TCS/Cognizant/Chennai Startup Off-Campus Interview Checklist*
+- *SQL & MongoDB Queries Asked in Entry-Level Chennai Interviews*
+- *Sample Fresher Software Developer Resume Formats (PDF Checklist)*
 
 ---
 
-## 5. Weekly Keyword Ranking Monitoring Routine
+## 3. Chennai Location SEO Architecture (6 Micro-Location Corridors)
 
-Every Monday (15 minutes):
-1. Open **Google Search Console -> Performance -> Search Results**.
-2. Track clicks, impressions, CTR, and average position specifically for:
-   - `jobs in chennai` (`/jobs-in-chennai`)
-   - `it jobs in chennai` (`/it-jobs-in-chennai`)
-   - `freshers jobs in chennai` (`/fresher-jobs-in-chennai`)
-   - `software developer jobs in chennai` (`/software-developer-jobs-in-chennai`)
-   - `react developer jobs in chennai` (`/react-developer-jobs-in-chennai`)
-   - `java developer jobs in chennai` (`/java-developer-jobs-in-chennai`)
-   - `work from home jobs in chennai` (`/work-from-home-jobs-in-chennai`)
-3. Check **Enhancements -> Job Postings** and **Indexing -> Pages** for any expired `410` or structured data warnings, and refine titles/FAQs on pages sitting between positions `#5` and `#15` to lift CTR.
+Every locality URL below renders unique server-side metadata, `BreadcrumbList` + `ItemList` + `FAQPage` JSON-LD, corridor tech parks, public transit info (Metro / MRTS / Suburban Rail), salary benchmarks, and live matching openings:
+
+| Target Keyword Corridor | Canonical URL | Key Tech Parks & Transit |
+| :--- | :--- | :--- |
+| **Jobs in OMR / Sholinganallur** | `/jobs-in-omr-chennai` | Tidel Park, Taramani Tech Park, Perungudi, ELCOT Sholinganallur, Siruseri SIPCOT, OMR Expressway / MRTS |
+| **Jobs in T. Nagar / Central Chennai** | `/jobs-in-t-nagar-chennai` | T. Nagar, Nungambakkam, Kodambakkam, Teynampet Metro, Mambalam Suburban Rail |
+| **Jobs in Velachery** | `/jobs-in-velachery-chennai` | Velachery Bypass, Taramani Link Road, Velachery MRTS Terminus |
+| **Jobs in Guindy / Ekkatuthangal** | `/jobs-in-guindy-chennai` | Olympia Tech Park, Tamarai Tech Park, Guindy Industrial Estate, Guindy Metro + Rail |
+| **Jobs in Tambaram / GST Road** | `/jobs-in-tambaram-chennai` | MEPZ SEZ, Shriram The Gateway Perungalathur, Chromepet, Pallavaram, Tambaram Junction |
+| **Jobs in Ambattur & Villivakkam** | `/jobs-in-ambattur-villivakkam-chennai` | Shivani Technologies HQ (Villivakkam DL Complex), India Land Tech Park, Kochar Jade, One IndiaBulls Park |
+
+---
+
+## 4. High-Authority Backlink Strategy (Education, Career & Employment Sites)
+
+Build durable editorial links through real partnerships and helpful assets:
+1. **Tamil Nadu Engineering Colleges & Placement Cells**:
+   - Contact placement officers across Anna University affiliated colleges around Tambaram, Guindy, OMR, and Ambattur to list `https://shivanitech.in/fresher-jobs-in-chennai` and `https://shivanitech.in/test` on college **Placement Resources / Mock Assessment** pages.
+2. **Training Institutes & Developer Communities**:
+   - Offer free Java & React interview guides (`/career-guides/java-spring-boot-interview-questions-chennai`, `/career-guides/react-frontend-interview-prep-chennai`) to Chennai student clubs, GDG/developer meetups, and bootcamp alumni newsletters.
+3. **Employer Career Pages ("Verified Partner on Shivani Tech")**:
+   - Invite onboarded Chennai startups and MSMEs listed on `/companies` to embed a direct link back to their open roles on `https://shivanitech.in/jobs?company=...`.
+4. **Google Business Profile & Trusted Business/Employment Directories**:
+   - Verify **Shivani Technologies** in Villivakkam, Chennai (`600049`) on Google Business Profile linking to `https://shivanitech.in/jobs-in-chennai`, and keep consistent NAP citations across LinkedIn Company Page, GitHub, AmbitionBox, Clutch, GoodFirms, Justdial, and Sulekha.
+
+---
+
+## 5. Google Search Console Monitoring Checklist (`https://shivanitech.in`)
+
+Site ownership verification (`googlef152ae70b4d76ae9.html`) and Google Tag Manager (`GTM-5S38R4J5`) are active. Run this routine weekly:
+
+1. **Indexing -> Sitemaps**: Confirm `https://shivanitech.in/sitemap.xml` shows `Success` and covers `/jobs-in-chennai`, all 6 micro-location pages, `/career-guides` + articles, and active `/jobs/{id}-{slug}` URLs.
+2. **Performance -> Search Results**:
+   - Filter by **Query** (`jobs in chennai`, `it jobs in chennai`, `freshers jobs in chennai`, `react developer jobs in chennai`, `java developer jobs in chennai`, `omr jobs`, `guindy jobs`, `velachery jobs`, `tambaram jobs`).
+   - Track weekly **Impressions, Clicks, CTR, and Average Position**.
+   - Target queries ranking **#6 to #20** with high impressions and improve page FAQs, internal anchor links, and opening descriptions to push into the top 5.
+3. **Enhancements & Indexing Quality**:
+   - Inspect **Job Postings** rich results in Search Console for zero critical errors on `hiringOrganization`, `jobLocation`, `datePosted`, `validThrough`, and numeric `baseSalary`.
+   - Confirm expired job postings return HTTP `410 Gone` cleanly without triggering Soft 404 flags on active category pages.

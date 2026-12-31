@@ -43,6 +43,21 @@ public class SitemapService {
         addUrl(xml, BASE_URL + "/java-developer-jobs-in-chennai", today, "daily", "0.85");
         addUrl(xml, BASE_URL + "/work-from-home-jobs-in-chennai", today, "daily", "0.85");
 
+        // Chennai Micro-Location SEO Pages
+        addUrl(xml, BASE_URL + "/jobs-in-omr-chennai", today, "daily", "0.85");
+        addUrl(xml, BASE_URL + "/jobs-in-t-nagar-chennai", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/jobs-in-velachery-chennai", today, "daily", "0.85");
+        addUrl(xml, BASE_URL + "/jobs-in-guindy-chennai", today, "daily", "0.85");
+        addUrl(xml, BASE_URL + "/jobs-in-tambaram-chennai", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/jobs-in-ambattur-villivakkam-chennai", today, "weekly", "0.8");
+
+        // Content Marketing & Career Guides Hub
+        addUrl(xml, BASE_URL + "/career-guides", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/career-guides/fresher-it-job-guide-chennai", today, "monthly", "0.8");
+        addUrl(xml, BASE_URL + "/career-guides/java-spring-boot-interview-questions-chennai", today, "monthly", "0.8");
+        addUrl(xml, BASE_URL + "/career-guides/react-frontend-interview-prep-chennai", today, "monthly", "0.8");
+        addUrl(xml, BASE_URL + "/career-guides/chennai-it-hubs-salary-commute-guide", today, "monthly", "0.8");
+
         // Additional Category Pages
         addUrl(xml, BASE_URL + "/jobs/category/mnc", today, "weekly", "0.75");
         addUrl(xml, BASE_URL + "/jobs/category/data-science", today, "weekly", "0.75");

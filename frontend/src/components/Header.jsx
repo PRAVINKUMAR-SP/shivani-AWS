@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Moon, Sun, User as UserIcon, LogOut, Shield, Briefcase, Menu, X, CheckCircle, Bell, Compass, Building2, Wrench, IndianRupee, PhoneCall, Home, Award, Download } from 'lucide-react';
+import { Moon, Sun, User as UserIcon, LogOut, Shield, Briefcase, Menu, X, CheckCircle, Bell, Compass, Building2, Wrench, IndianRupee, PhoneCall, Home, Award, Download, BookOpen } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { Capacitor } from '@capacitor/core';
@@ -153,6 +153,8 @@ const Header = ({ onLoginClick }) => {
   const navLinks = [
     { to: '/', label: 'Home', icon: Home },
     { to: '/jobs', label: 'Explore Jobs', icon: Compass },
+    { to: '/jobs-in-chennai', label: 'Jobs in Chennai', icon: Briefcase },
+    { to: '/career-guides', label: 'Career Guides', icon: BookOpen },
     { to: '/companies', label: 'Companies', icon: Building2 },
     { to: '/services', label: 'Services', icon: Wrench },
     { to: '/financial', label: 'Financial', icon: IndianRupee },
@@ -344,6 +346,9 @@ const Header = ({ onLoginClick }) => {
               </Link>
               <Link to="/financial" className={`inline-flex items-center text-sm xl:text-base font-semibold transition-colors whitespace-nowrap ${location.pathname === '/financial' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'}`}>
                 Financial
+              </Link>
+              <Link to="/career-guides" className={`inline-flex items-center text-sm xl:text-base font-semibold transition-colors whitespace-nowrap ${location.pathname.startsWith('/career-guides') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'}`}>
+                Guides
               </Link>
               <Link to="/contact" className={`inline-flex items-center text-sm xl:text-base font-semibold transition-colors whitespace-nowrap ${location.pathname === '/contact' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'}`}>
                 Contact Us

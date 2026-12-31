@@ -208,6 +208,194 @@ export const CHENNAI_SEO_PAGES = {
   }
 };
 
+export const LOCATION_SEO_PAGES = {
+  'jobs-in-omr-chennai': {
+    slug: 'jobs-in-omr-chennai',
+    shortLabel: 'OMR & Sholinganallur',
+    priorityLabel: 'Chennai IT Expressway',
+    title: 'IT & Software Jobs in OMR Sholinganallur, Chennai | Shivani Technologies',
+    description: 'Explore IT, React, Java, QA, and fresher jobs along OMR, Sholinganallur, Taramani, Tidel Park, and Siruseri SIPCOT in Chennai.',
+    keywords: 'Jobs in OMR Chennai, IT Jobs in Sholinganallur, Tidel Park Jobs Chennai, Siruseri SIPCOT Jobs, Shivani Technologies',
+    heading: 'Jobs in OMR & Sholinganallur, Chennai – IT Corridor Openings',
+    introText: 'Find verified IT, React, Java, cloud, QA, and graduate openings along OMR IT Expressway from Taramani & Tidel Park through Perungudi, Sholinganallur ELCOT, Navalur, and Siruseri SIPCOT.',
+    salaryRange: '3.5 LPA – 28+ LPA',
+    experienceLevels: 'Freshers (0–1 yr) & Experienced Engineers (2–10+ yrs)',
+    eligibility: 'B.E/B.Tech, MCA, B.Sc IT/CS with strong React, Java, Cloud, or QA project skills.',
+    chennaiHubs: ['Tidel Park Taramani', 'Perungudi', 'ELCOT Sholinganallur', 'Navalur', 'Siruseri SIPCOT'],
+    transitNote: 'OMR IT Expressway • Taramani & Tiruvanmiyur MRTS • Upcoming Metro Corridor 3',
+    highlights: [
+      'Concentrated hub for SaaS product firms, fintech engineering squads, and Tier-1 IT delivery campuses.',
+      'Direct hiring for Full Stack React/Java, DevOps/Cloud, Software Testing, and Graduate Trainee roles.',
+      'Compare compensation and application deadlines upfront without third-party clutter.'
+    ],
+    faqs: [
+      {
+        question: 'Which IT roles hire fastest along OMR & Sholinganallur?',
+        answer: 'Java Spring Boot microservices, React JS UI engineers, QA automation specialists, cloud DevOps engineers, and software trainees see consistent demand across OMR tech parks.'
+      },
+      {
+        question: 'How is public commute connectivity along the OMR corridor?',
+        answer: 'Candidates use Taramani and Tiruvanmiyur MRTS stations, Perungudi feeder routes, and frequent MTC express buses spanning Madhya Kailash to Siruseri.'
+      }
+    ]
+  },
+  'jobs-in-t-nagar-chennai': {
+    slug: 'jobs-in-t-nagar-chennai',
+    shortLabel: 'T. Nagar & Central Chennai',
+    priorityLabel: 'Central Chennai Commercial Hub',
+    title: 'Jobs in T. Nagar, Chennai – IT, HR & Software Roles | Shivani Technologies',
+    description: 'Find verified IT, software, HR, finance, and office career openings in T. Nagar, Nungambakkam, and central Chennai on Shivani Technologies.',
+    keywords: 'Jobs in T Nagar Chennai, IT Jobs Central Chennai, Nungambakkam Software Jobs, Office Jobs T Nagar',
+    heading: 'Jobs in T. Nagar & Central Chennai – Career Opportunities',
+    introText: 'Discover software development studios, UI/UX teams, HR consultancies, analytics desks, and finance firms hiring across T. Nagar, Nungambakkam, Kodambakkam, and Anna Salai.',
+    salaryRange: '3 LPA – 18+ LPA',
+    experienceLevels: '0–7 Years across Software, HR & Operations',
+    eligibility: 'Graduates and experienced professionals in IT, UI/Frontend, HR Recruitment, Finance, or Operations.',
+    chennaiHubs: ['T. Nagar', 'Nungambakkam', 'Kodambakkam', 'Teynampet', 'Anna Salai'],
+    transitNote: 'Mambalam Suburban Rail • Teynampet & Nandanam Blue Line Metro',
+    highlights: [
+      'Accessible central Chennai workplaces reducing long cross-city OMR commutes.',
+      'Balanced mix of frontend React/web agencies, HR talent teams, financial tools companies, and software support.',
+      'Direct one-tap application with live recruiter view and shortlist notifications.'
+    ],
+    faqs: [
+      {
+        question: 'What employers and departments operate near T. Nagar & Nungambakkam?',
+        answer: 'Central Chennai hosts web/app agencies, SaaS product offices, financial services teams, HR/talent operations centers, and business analytics studios.'
+      },
+      {
+        question: 'Can freshers apply for IT and office roles in T. Nagar?',
+        answer: 'Yes. Junior developer, digital/SEO specialist, HR trainee, and analyst roles regularly accept Chennai freshers.'
+      }
+    ]
+  },
+  'jobs-in-velachery-chennai': {
+    slug: 'jobs-in-velachery-chennai',
+    shortLabel: 'Velachery, Chennai',
+    priorityLabel: 'South-Central Tech Bridge',
+    title: 'IT & Software Jobs in Velachery, Chennai | Shivani Technologies',
+    description: 'Apply for verified software developer, QA, React, Java, and analytics jobs in Velachery and Taramani Link Road, Chennai.',
+    keywords: 'Jobs in Velachery Chennai, Software Jobs Velachery, IT Hiring Velachery Taramani, Tech Jobs South Chennai',
+    heading: 'Jobs in Velachery, Chennai – Tech & Corporate Openings',
+    introText: 'Explore verified developer, QA testing, analytics, and startup engineering openings in Velachery—bridging Guindy Metro and Taramani/OMR tech parks.',
+    salaryRange: '3.2 LPA – 22+ LPA',
+    experienceLevels: 'Interns, Freshers & 2–7 Year Product Engineers',
+    eligibility: 'Strong hands-on skills in React JS, Java/Spring Boot, Python analytics, QA, or SaaS customer success.',
+    chennaiHubs: ['Velachery Bypass', 'Taramani Link Road', 'Vijayanagar Junction', 'Madipakkam Corridor'],
+    transitNote: 'Velachery MRTS Terminus • Little Mount / Guindy Metro Connector',
+    highlights: [
+      'Fast-growing software startups, ed-tech offices, and B2B engineering studios along Taramani Link Road.',
+      'Strong overlap with internships and entry-level React/Java openings.',
+      'Short transit hop to both Guindy and Tidel Park campuses.'
+    ],
+    faqs: [
+      {
+        question: 'Why are Velachery jobs popular among Chennai software engineers?',
+        answer: 'Velachery links both Guindy Metro and OMR/Taramani MRTS rail directly, offering vibrant startup offices with easier residential commutes.'
+      },
+      {
+        question: 'Are paid internships available near Velachery?',
+        answer: 'Yes. Product and web studios near Velachery frequently publish frontend, backend, and testing internships.'
+      }
+    ]
+  },
+  'jobs-in-guindy-chennai': {
+    slug: 'jobs-in-guindy-chennai',
+    shortLabel: 'Guindy & Ekkatuthangal',
+    priorityLabel: 'Metro & Rail Tech Hub',
+    title: 'IT, Engineering & Fresher Jobs in Guindy, Chennai | Shivani Technologies',
+    description: 'Explore verified IT, software, enterprise engineering, and fresher jobs in Guindy, Olympia Tech Park, and Ekkatuthangal, Chennai.',
+    keywords: 'Jobs in Guindy Chennai, Olympia Tech Park Jobs, Ekkatuthangal IT Jobs, Guindy Industrial Estate Hiring',
+    heading: 'Jobs in Guindy & Ekkatuthangal, Chennai – Verified Openings',
+    introText: 'Connect directly with enterprise IT firms, fintech centers, and software engineering teams across Olympia Tech Park, Tamarai Tech Park, Guindy Industrial Estate, and Ekkatuthangal.',
+    salaryRange: '3.5 LPA – 25+ LPA',
+    experienceLevels: '0–8+ Years across IT, Fintech & Engineering',
+    eligibility: 'Engineering graduates, Java/React developers, QA automation, and systems engineers.',
+    chennaiHubs: ['Olympia Tech Park', 'Tamarai Tech Park', 'Guindy Industrial Estate', 'Ekkatuthangal', 'SIDCO Guindy'],
+    transitNote: 'Guindy Metro (Blue Line) • Ekkatuthangal Metro (Green Line) • Guindy Suburban Rail',
+    highlights: [
+      'Highest multi-line rail & Metro connectivity anywhere in Chennai via Kathipara Interchange.',
+      'Houses major fintech, enterprise Java/Spring Boot, cloud engineering, and IT consulting offices.',
+      'Supports direct Skill Assessment badges to speed up technical screening.'
+    ],
+    faqs: [
+      {
+        question: 'Which IT parks are located in Guindy & Ekkatuthangal?',
+        answer: 'Key workplaces include Olympia Tech Park, Tamarai Tech Park, Kochar/SIDCO IT buildings, and Ekkatuthangal tech campuses.'
+      },
+      {
+        question: 'Is Guindy easy to reach from North Chennai and Tambaram?',
+        answer: 'Yes. Both Suburban trains (Tambaram–Beach) and Green/Blue Metro lines converge directly at Guindy and Alandur.'
+      }
+    ]
+  },
+  'jobs-in-tambaram-chennai': {
+    slug: 'jobs-in-tambaram-chennai',
+    shortLabel: 'Tambaram & GST Road',
+    priorityLabel: 'South Chennai & MEPZ SEZ',
+    title: 'Fresher & IT Jobs in Tambaram & GST Road, Chennai | Shivani Technologies',
+    description: 'Find verified fresher IT jobs, software developer openings, MEPZ SEZ tech roles, and graduate jobs in Tambaram, Chromepet, and Perungalathur.',
+    keywords: 'Jobs in Tambaram Chennai, MEPZ Tambaram IT Jobs, Fresher Jobs Tambaram, GST Road Software Jobs Chennai',
+    heading: 'Jobs in Tambaram & GST Road, Chennai – Graduate & IT Roles',
+    introText: 'Browse verified fresher trainee positions, IT delivery roles, MEPZ SEZ vacancies, and software engineering openings across Tambaram, Pallavaram, Chromepet, and Perungalathur.',
+    salaryRange: '2.8 LPA – 18+ LPA',
+    experienceLevels: '2024–2026 Graduates & Experienced Engineers',
+    eligibility: 'Recent college graduates (B.E/B.Tech, MCA, BCA, B.Sc) and mid-level Java/QA/Support engineers.',
+    chennaiHubs: ['MEPZ SEZ Tambaram', 'Shriram The Gateway Perungalathur', 'Chromepet', 'Pallavaram', 'Sanatorium'],
+    transitNote: 'Tambaram Railway Junction • GST Road Suburban Rail & Highway Express',
+    highlights: [
+      'Major hiring corridor for IT delivery centers inside MEPZ SEZ and Shriram Gateway IT Park.',
+      'Ideal entry-level launchpad for graduates from South Chennai & Chengalpattu engineering colleges.',
+      'Track applications from resume view to shortlist without paying any agency fee.'
+    ],
+    faqs: [
+      {
+        question: 'What kind of IT jobs are available in Tambaram and Perungalathur?',
+        answer: 'MEPZ SEZ and Shriram Gateway host large software application teams hiring Java, testing/QA, technical support, full-stack, and graduate trainee roles.'
+      },
+      {
+        question: 'How should Tambaram freshers improve interview shortlisting?',
+        answer: 'Upload an updated PDF resume with project links and finish the Skill Assessment quiz on /test.'
+      }
+    ]
+  },
+  'jobs-in-ambattur-villivakkam-chennai': {
+    slug: 'jobs-in-ambattur-villivakkam-chennai',
+    shortLabel: 'Ambattur & Villivakkam',
+    priorityLabel: 'North-West Chennai IT & HQ Hub',
+    title: 'IT & Office Jobs in Ambattur, Villivakkam & Padi, Chennai | Shivani Technologies',
+    description: 'Explore verified IT, software, backend, BPO, HR, and fresher jobs in Ambattur Industrial Estate, Villivakkam, and Padi, Chennai.',
+    keywords: 'Jobs in Ambattur Chennai, Jobs in Villivakkam Chennai, Kochar Jade IT Park Jobs, India Land Tech Park Ambattur',
+    heading: 'Jobs in Ambattur, Villivakkam & Padi, Chennai – Tech & Corporate Roles',
+    introText: 'Discover verified full-stack developer, IT operations, HR, finance, and entry-level roles across North-West Chennai—spanning Ambattur IT Parks, Padi, Korattur, Anna Nagar West, and Villivakkam.',
+    salaryRange: '3 LPA – 20+ LPA',
+    experienceLevels: 'Freshers & Experienced IT / Enterprise Staff',
+    eligibility: 'Candidates across software engineering, technical support, HR, accounting, and operations.',
+    chennaiHubs: ['Villivakkam (DL Complex / MTH Road)', 'India Land Tech Park Ambattur', 'Kochar Jade IT Park', 'One IndiaBulls Park', 'Padi & Anna Nagar'],
+    transitNote: 'Villivakkam & Ambattur Suburban Rail • Anna Nagar West & Thirumangalam Metro',
+    highlights: [
+      'Home corridor of Shivani Technologies HQ in Villivakkam, Chennai - 600049.',
+      'Ambattur IT Parks host large fintech, SaaS, cloud support, and ITES campuses without OMR traffic.',
+      'Direct suburban rail access along Chennai Central – Ambattur – Avadi corridor.'
+    ],
+    faqs: [
+      {
+        question: 'Which major IT parks are in Ambattur near Villivakkam?',
+        answer: 'One IndiaBulls Park, India Land Tech Park, Kochar Jade IT Park, and Prince Info Park anchor major IT, fintech, and software employers in Ambattur.'
+      },
+      {
+        question: 'Can job seekers contact Shivani Technologies locally in Villivakkam?',
+        answer: 'Yes. Visit /contact or call +91 97907 04999 for local Chennai hiring guidance and IT service inquiries.'
+      }
+    ]
+  }
+};
+
+export const ALL_CHENNAI_SEO_PAGES = {
+  ...CHENNAI_SEO_PAGES,
+  ...LOCATION_SEO_PAGES,
+};
+
 export const ADDITIONAL_CATEGORY_PAGES = {
   'mnc': {
     slug: 'jobs/category/mnc',
@@ -292,6 +480,18 @@ export function matchesSeoCategory(job, slug) {
     case 'work-from-home-jobs-in-chennai':
     case 'remote':
       return loc.includes('remote') || /(work from home|wfh|hybrid)/.test(combined);
+    case 'jobs-in-omr-chennai':
+      return /(omr|sholinganallur|taramani|tidel|siruseri|perungudi)/.test(`${loc} ${combined}`);
+    case 'jobs-in-t-nagar-chennai':
+      return /(t\.?\s*nagar|nungambakkam|kodambakkam|anna salai)/.test(`${loc} ${combined}`);
+    case 'jobs-in-velachery-chennai':
+      return /(velachery|taramani link)/.test(`${loc} ${combined}`);
+    case 'jobs-in-guindy-chennai':
+      return /(guindy|ekkatuthangal|olympia)/.test(`${loc} ${combined}`);
+    case 'jobs-in-tambaram-chennai':
+      return /(tambaram|mepz|chromepet|pallavaram|perungalathur)/.test(`${loc} ${combined}`);
+    case 'jobs-in-ambattur-villivakkam-chennai':
+      return /(ambattur|villivakkam|padi)/.test(`${loc} ${combined}`);
     case 'mnc':
       return combined.includes('mnc');
     case 'data-science':

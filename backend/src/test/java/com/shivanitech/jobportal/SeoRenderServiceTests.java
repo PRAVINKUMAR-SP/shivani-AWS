@@ -122,6 +122,26 @@ class SeoRenderServiceTests {
         assertTrue(xml.contains("https://shivanitech.in/react-developer-jobs-in-chennai</loc>"));
         assertTrue(xml.contains("https://shivanitech.in/java-developer-jobs-in-chennai</loc>"));
         assertTrue(xml.contains("https://shivanitech.in/work-from-home-jobs-in-chennai</loc>"));
+        assertTrue(xml.contains("https://shivanitech.in/jobs-in-omr-chennai</loc>"));
+        assertTrue(xml.contains("https://shivanitech.in/jobs-in-guindy-chennai</loc>"));
+        assertTrue(xml.contains("https://shivanitech.in/career-guides</loc>"));
+        assertTrue(xml.contains("https://shivanitech.in/career-guides/fresher-it-job-guide-chennai</loc>"));
         assertTrue(xml.contains("https://shivanitech.in/jobs/301-backend-java-engineer-chennai</loc>"));
+    }
+
+    @Test
+    void rendersLocationHubAndCareerGuidePagesWithArticleAndBreadcrumbSchemas() {
+        when(jobRepository.findActiveJobs()).thenReturn(List.of());
+
+        SeoRenderService.RenderedPage omrPage = seoRenderService.renderRoute("/jobs-in-omr-chennai");
+        assertEquals(HttpStatus.OK, omrPage.status());
+        assertTrue(omrPage.html().contains("href=\"https://shivanitech.in/jobs-in-omr-chennai\""));
+        assertTrue(omrPage.html().contains("Sholinganallur"));
+
+        SeoRenderService.RenderedPage guidePage = seoRenderService.renderRoute("/career-guides/fresher-it-job-guide-chennai");
+        assertEquals(HttpStatus.OK, guidePage.status());
+        assertTrue(guidePage.html().contains("\"@type\":\"Article\""));
+        assertTrue(guidePage.html().contains("BreadcrumbList"));
+        assertTrue(guidePage.html().contains("FAQPage"));
     }
 }

@@ -219,11 +219,15 @@ const JobsPage = ({ onLoginClick }) => {
             </div>
           </div>
 
-          {/* Quick-tap Mobile Filter Chips */}
+          {/* Quick-tap Mobile & Location Hub Filter Chips */}
           <div className="flex flex-wrap gap-2 mt-3">
             {[
               { label: 'Remote', type: 'loc', value: 'Remote' },
               { label: 'Chennai', type: 'loc', value: 'Chennai' },
+              { label: 'OMR', type: 'q', value: 'OMR' },
+              { label: 'Guindy', type: 'q', value: 'Guindy' },
+              { label: 'Velachery', type: 'q', value: 'Velachery' },
+              { label: 'Tambaram', type: 'q', value: 'Tambaram' },
               { label: 'Java', type: 'q', value: 'Java' },
               { label: 'React', type: 'q', value: 'React' },
               { label: 'Fresher', type: 'q', value: 'Fresher' },
@@ -242,11 +246,10 @@ const JobsPage = ({ onLoginClick }) => {
                       setSearchTerm(active ? '' : chip.value);
                     }
                   }}
-                  className={`px-3 py-1.5 min-h-[38px] rounded-full text-xs font-semibold border transition-colors ${
-                    active
+                  className={`px-3 py-1.5 min-h-[38px] rounded-full text-xs font-semibold border transition-colors ${active
                       ? 'bg-blue-600 text-white border-blue-600'
                       : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'
-                  }`}
+                    }`}
                 >
                   {chip.label}
                 </button>

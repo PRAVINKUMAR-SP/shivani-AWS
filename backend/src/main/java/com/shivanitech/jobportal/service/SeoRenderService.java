@@ -177,8 +177,213 @@ public class SeoRenderService {
                             new FaqItem("Can freshers apply for work from home roles?",
                                     "Some trainee, support, frontend, and content-tech teams accept freshers for remote or hybrid onboarding; check each role's eligibility section.")
                     )
+            ),
+            new LandingSeoConfig(
+                    "jobs-in-omr-chennai",
+                    "IT &amp; Software Jobs in OMR Sholinganallur, Chennai | Shivani Technologies",
+                    "Explore IT, React, Java, QA, and fresher jobs along OMR, Sholinganallur, Taramani, Tidel Park, and Siruseri SIPCOT in Chennai.",
+                    "Jobs in OMR Chennai, IT Jobs in Sholinganallur, Tidel Park Jobs Chennai, Siruseri SIPCOT Jobs, Shivani Technologies",
+                    "Jobs in OMR &amp; Sholinganallur, Chennai \u2013 IT Corridor Openings",
+                    "Discover verified software, cloud, and fresher vacancies across Chennai's premier OMR IT Expressway (Tidel Park to Siruseri SIPCOT).",
+                    "OMR product companies and IT services campuses offer 3.5 to 6 LPA for freshers and 8 to 28+ LPA for experienced Java, React, and full-stack engineers.",
+                    "Key parks: Tidel Park, Taramani Tech Park, Perungudi, ELCOT Sholinganallur, Navalur, and Siruseri SIPCOT. Transit via OMR Expressway, Taramani/Tiruvanmiyur MRTS, and MTC buses.",
+                    List.of(
+                            new FaqItem("Which companies and tech stacks hire most along OMR Chennai?",
+                                    "SaaS startups, fintech engineering centers, and global IT delivery campuses along OMR hire heavily for React JS, Java Spring Boot, cloud, and QA automation."),
+                            new FaqItem("Are fresher IT jobs available near Sholinganallur and Taramani?",
+                                    "Yes. Both graduate trainee roles and entry-level developer openings are published for OMR campuses and hybrid Chennai squads.")
+                    )
+            ),
+            new LandingSeoConfig(
+                    "jobs-in-t-nagar-chennai",
+                    "Jobs in T. Nagar, Chennai \u2013 IT, HR &amp; Software Roles | Shivani Technologies",
+                    "Find verified IT, software, HR, finance, and office career openings in T. Nagar, Nungambakkam, and central Chennai on Shivani Technologies.",
+                    "Jobs in T Nagar Chennai, IT Jobs Central Chennai, Nungambakkam Software Jobs, Office Jobs T Nagar",
+                    "Jobs in T. Nagar &amp; Central Chennai \u2013 Career Opportunities",
+                    "Browse verified software, digital, HR, business analytics, and corporate positions in T. Nagar, Nungambakkam, Kodambakkam, and Anna Salai.",
+                    "Central Chennai studios and agencies offer 3 to 5.5 LPA for freshers and 6 to 18+ LPA for experienced developers, recruiters, and analysts.",
+                    "Located minutes from Mambalam Suburban Railway Station, Teynampet & Nandanam Blue Line Metro stations, and Anna Salai bus corridors.",
+                    List.of(
+                            new FaqItem("What kinds of jobs are common around T. Nagar and Nungambakkam?",
+                                    "Central Chennai hubs host web/mobile studios, HR recruitment firms, SaaS marketing/sales teams, financial advisories, and mid-size IT offices."),
+                            new FaqItem("Is commuting to T. Nagar easy via public transit?",
+                                    "Yes. Mambalam Suburban station and nearby Metro stations connect Tambaram, Guindy, and Villivakkam commuters within 25 to 40 minutes.")
+                    )
+            ),
+            new LandingSeoConfig(
+                    "jobs-in-velachery-chennai",
+                    "IT &amp; Software Jobs in Velachery, Chennai | Shivani Technologies",
+                    "Apply for verified software developer, QA, React, Java, and analytics jobs in Velachery and Taramani Link Road, Chennai.",
+                    "Jobs in Velachery Chennai, Software Jobs Velachery, IT Hiring Velachery Taramani, Tech Jobs South Chennai",
+                    "Jobs in Velachery, Chennai \u2013 Tech &amp; Corporate Openings",
+                    "Explore software development, testing, support, and analyst roles in Velachery with rapid access to Taramani and Guindy tech parks.",
+                    "Velachery product startups and IT teams offer 3.2 to 6 LPA for freshers and 7 to 22 LPA for mid-senior frontend, backend, and analytics engineers.",
+                    "Easy commute access via Velachery MRTS Terminus, Vijayanagar bus terminus, Taramani Link Road, and Guindy Metro interchange.",
+                    List.of(
+                            new FaqItem("Why do Chennai job seekers target Velachery?",
+                                    "Velachery sits right at the junction of Guindy and OMR/Taramani tech corridors while offering strong residential connectivity and startup offices."),
+                            new FaqItem("Are internship and fresher jobs listed around Velachery?",
+                                    "Yes. Startups around Velachery and Taramani Link Road regularly recruit React, Java, and QA interns alongside full-time hires.")
+                    )
+            ),
+            new LandingSeoConfig(
+                    "jobs-in-guindy-chennai",
+                    "IT, Engineering &amp; Fresher Jobs in Guindy, Chennai | Shivani Technologies",
+                    "Explore verified IT, software, enterprise engineering, and fresher jobs in Guindy, Olympia Tech Park, and Ekkatuthangal, Chennai.",
+                    "Jobs in Guindy Chennai, Olympia Tech Park Jobs, Ekkatuthangal IT Jobs, Guindy Industrial Estate Hiring",
+                    "Jobs in Guindy &amp; Ekkatuthangal, Chennai \u2013 Verified Openings",
+                    "Connect with verified software firms, enterprise IT offices, and product teams located across Guindy Industrial Estate, Olympia Tech Park, and Ekkatuthangal.",
+                    "Guindy roles pay 3.5 to 6.5 LPA at entry level and 8 to 25+ LPA for experienced Java, React, cloud, and engineering specialists.",
+                    "Directly served by Guindy Metro, Ekkatuthangal Metro, Guindy Suburban Railway Station, and Kathipara Flyover expressway links.",
+                    List.of(
+                            new FaqItem("Which major tech parks are in Guindy?",
+                                    "Olympia Tech Park, Tamarai Tech Park, Guindy Industrial Estate, and nearby Ekkatuthangal hubs host dozens of software, fintech, and IT services employers."),
+                            new FaqItem("Can freshers attend direct hiring drives in Guindy?",
+                                    "Yes. Many Guindy IT employers shortlist directly from online applications paired with completed skill assessments.")
+                    )
+            ),
+            new LandingSeoConfig(
+                    "jobs-in-tambaram-chennai",
+                    "Fresher &amp; IT Jobs in Tambaram &amp; GST Road, Chennai | Shivani Technologies",
+                    "Find verified fresher IT jobs, software developer openings, MEPZ SEZ tech roles, and graduate jobs in Tambaram, Chromepet, and Perungalathur.",
+                    "Jobs in Tambaram Chennai, MEPZ Tambaram IT Jobs, Fresher Jobs Tambaram, GST Road Software Jobs Chennai",
+                    "Jobs in Tambaram &amp; GST Road, Chennai \u2013 Graduate &amp; IT Roles",
+                    "Browse verified fresher and experienced openings across Tambaram, MEPZ SEZ, Pallavaram, Chromepet, and Perungalathur IT gateways.",
+                    "Tambaram and MEPZ openings offer 2.8 to 5.5 LPA for freshers and 6 to 18+ LPA for Java, full-stack, QA, and cloud delivery engineers.",
+                    "Connected directly via Tambaram Railway Junction, GST Road Suburban trains, Perungalathur gateway, and Shriram Gateway IT Park.",
+                    List.of(
+                            new FaqItem("Does Tambaram have major IT and SEZ employers?",
+                                    "Yes. MEPZ SEZ Tambaram, Shriram The Gateway SEZ (Perungalathur), and GST Road software centers employ thousands of Java, QA, and support engineers."),
+                            new FaqItem("Is Tambaram suitable for 2025/2026 Chennai freshers?",
+                                    "Yes. South Chennai colleges feed directly into MEPZ and GST Road graduate trainee hiring, making Tambaram one of Chennai's top fresher corridors.")
+                    )
+            ),
+            new LandingSeoConfig(
+                    "jobs-in-ambattur-villivakkam-chennai",
+                    "IT &amp; Office Jobs in Ambattur, Villivakkam &amp; Padi, Chennai | Shivani Technologies",
+                    "Explore verified IT, software, backend, BPO, HR, and fresher jobs in Ambattur Industrial Estate, Villivakkam, and Padi, Chennai.",
+                    "Jobs in Ambattur Chennai, Jobs in Villivakkam Chennai, Kochar Jade IT Park Jobs, India Land Tech Park Ambattur",
+                    "Jobs in Ambattur, Villivakkam &amp; Padi, Chennai \u2013 Tech &amp; Corporate Roles",
+                    "Discover verified IT, full-stack engineering, software support, HR, and corporate vacancies across North-West Chennai (Villivakkam HQ corridor, Padi, and Ambattur IT Parks).",
+                    "Ambattur & Villivakkam roles offer 3 to 5.5 LPA for freshers and 6.5 to 20 LPA for experienced software, QA, and enterprise operations talent.",
+                    "Includes Shivani Technologies HQ in Villivakkam (DL Complex, MTH Road), Kochar Jade, One IndiaBulls / India Land Tech Park, Ambattur & Villivakkam rail stations.",
+                    List.of(
+                            new FaqItem("Which IT parks operate in Ambattur near Villivakkam?",
+                                    "India Land Tech Park, Kochar Jade IT Park, One IndiaBulls Park, and Ambattur Industrial Estate host software, SaaS, fintech, and ITES teams."),
+                            new FaqItem("Where is Shivani Technologies located in Chennai?",
+                                    "Our office is located at Old No.36, New No.109, Third Floor, No.3C MTH Road, DL Complex, Villivakkam, Chennai - 600049.")
+                    )
             )
     );
+
+    private record CareerGuideMeta(
+            String slug,
+            String category,
+            String title,
+            String description,
+            String keywords,
+            String h1,
+            String summary,
+            String readTime,
+            String datePublished,
+            List<String> keySections,
+            List<FaqItem> faqs
+    ) {}
+
+    private static final List<CareerGuideMeta> CAREER_GUIDES = List.of(
+            new CareerGuideMeta(
+                    "fresher-it-job-guide-chennai",
+                    "Fresher Career",
+                    "2026 Fresher IT Job Guide in Chennai: Resume, Salary &amp; Off-Campus Roadmap",
+                    "Complete step-by-step guide for 2024-2026 graduates to land a fresher software job in Chennai across OMR, Guindy, Tambaram, and Villivakkam.",
+                    "Fresher IT Job Guide Chennai, off campus drives Chennai 2026, fresher software salary Chennai, Shivani Technologies",
+                    "2026 Fresher Guide: How to Land Your First IT Job in Chennai",
+                    "Practical preparation roadmap covering ATS resume formatting, portfolio projects, realistic Chennai fresher salary bands (2.8-5.5 LPA), and assessment strategy.",
+                    "6 min read",
+                    "2026-12-28",
+                    List.of(
+                            "Build a 1-page technical resume tailored to Java, React, or Full Stack roles with measurable project outcomes.",
+                            "Complete 2 deployed capstone projects (REST API + database + live UI) instead of static textbook templates.",
+                            "Target both enterprise centers (OMR, Guindy, MEPZ Tambaram) and growing studios in Velachery, Ambattur, and Villivakkam.",
+                            "Verify coding accuracy through timed 20-question Skill Assessments on /test before applying."
+                    ),
+                    List.of(
+                            new FaqItem("What is the starting fresher IT salary in Chennai in 2026?",
+                                    "Verified IT services and growing product teams typically start freshers between 2.8 and 5.5 LPA depending on stack, coding assessment performance, and internships."),
+                            new FaqItem("Do freshers need paid placement courses to get hired?",
+                                    "No. Strong core fundamentals in Java or JavaScript/React, two solid GitHub projects, and free verified applications on shivanitech.in are sufficient.")
+                    )
+            ),
+            new CareerGuideMeta(
+                    "java-spring-boot-interview-questions-chennai",
+                    "Interview Prep",
+                    "Top Java &amp; Spring Boot Interview Questions for Chennai Developers",
+                    "Master high-frequency Core Java 17+, Spring Boot, REST microservices, MongoDB/SQL, and JWT authentication questions asked by Chennai tech interviewers.",
+                    "Java interview questions Chennai, Spring Boot interview prep, backend Java developer Chennai, Shivani Technologies",
+                    "Java &amp; Spring Boot Interview Prep for Chennai Backend Roles",
+                    "Focused interview checklist covering Java collections, streams, Spring IoC/AOP, database indexing, transactional boundaries, and API security.",
+                    "7 min read",
+                    "2026-12-29",
+                    List.of(
+                            "Core Java: HashMap internals, ConcurrentHashMap, Streams/Optionals, immutability, Java 17 records & sealed classes.",
+                            "Spring Boot & REST: dependency injection, @ControllerAdvice exception handling, Spring Security JWT stateless filter chains.",
+                            "Database & Performance: SQL joins/N+1 query fixes, MongoDB indexes, caching headers, and connection pool tuning."
+                    ),
+                    List.of(
+                            new FaqItem("How much Java depth do Chennai companies expect at 0-3 years?",
+                                    "Interviewers expect clean Core Java OOP/Collections mastery, building end-to-end CRUD + auth REST APIs in Spring Boot, and debugging SQL or MongoDB queries."),
+                            new FaqItem("Where can I test my Java skills before applying?",
+                                    "Take the timed Java assessment on /test to benchmark fundamentals under interview-style time limits.")
+                    )
+            ),
+            new CareerGuideMeta(
+                    "react-frontend-interview-prep-chennai",
+                    "Interview Prep",
+                    "React JS &amp; Frontend Interview Prep Guide (Hooks, State &amp; Performance)",
+                    "Prepare for React JS developer interviews in Chennai covering hooks lifecycle, state architecture, Core Web Vitals, accessibility, and API handling.",
+                    "React JS interview questions Chennai, frontend developer interview prep, React developer Chennai, Shivani Technologies",
+                    "React JS Developer Interview Prep: Hooks, Architecture &amp; Web Speed",
+                    "Hands-on guide for frontend candidates targeting Chennai SaaS startups and product engineering teams.",
+                    "6 min read",
+                    "2026-12-30",
+                    List.of(
+                            "React Hooks & Rendering: useEffect cleanup, stale closures, useCallback/useMemo trade-offs, controlled vs uncontrolled forms.",
+                            "Routing & Performance: React.lazy code splitting, route prefetching, image WebP/CLS optimization, avoiding cascading re-renders.",
+                            "Real-World Debugging: JWT refresh/auth state sync, optimistic updates, error boundaries, and responsive mobile accessibility."
+                    ),
+                    List.of(
+                            new FaqItem("Do Chennai startups ask DSA or practical React machine coding?",
+                                    "Most React interviews in Chennai pair JavaScript/array problems with a live component build (search/filter list, debounced input, or form validation)."),
+                            new FaqItem("Should React developers learn SEO & Core Web Vitals?",
+                                    "Yes. Understanding SSR/prerendering, canonical tags, code splitting, and LCP/CLS makes frontend candidates significantly stronger.")
+                    )
+            ),
+            new CareerGuideMeta(
+                    "chennai-it-hubs-salary-commute-guide",
+                    "Chennai Hiring Hubs",
+                    "Chennai IT Hubs Guide: OMR, Guindy, Velachery, T. Nagar, Tambaram &amp; Villivakkam",
+                    "Compare Chennai tech corridors, major IT parks, metro/MRTS/rail connectivity, typical pay bands, and active roles across Chennai hiring zones.",
+                    "Chennai IT hubs guide, OMR vs Guindy vs Tambaram IT jobs, Ambattur IT park, Villivakkam jobs, Shivani Technologies",
+                    "Chennai IT Corridors Guide: Parks, Transit &amp; Hiring Hubs Compared",
+                    "Local career navigation breakdown helping Chennai candidates match skill tracks with commute corridors and tech parks.",
+                    "5 min read",
+                    "2026-12-31",
+                    List.of(
+                            "OMR & Sholinganallur: Product SaaS, global delivery centers (Tidel Park to Siruseri SIPCOT); highest concentration of full-stack & cloud roles.",
+                            "Guindy & Velachery: Rapid Metro + MRTS access, Olympia Tech Park, strong mix of fintech, QA, and analytics openings.",
+                            "Tambaram (MEPZ / GST Road) & Ambattur-Villivakkam: Accessible fresher hubs via suburban rail with strong Java, support, and engineering teams."
+                    ),
+                    List.of(
+                            new FaqItem("Which Chennai hub has the best public transport access?",
+                                    "Guindy offers both Metro and Suburban Rail interchange, while Tambaram, T. Nagar (Mambalam), Ambattur, and Villivakkam sit directly on Chennai suburban lines."),
+                            new FaqItem("Where can I browse Chennai jobs filtered by locality?",
+                                    "Use our dedicated corridor pages for OMR, T. Nagar, Velachery, Guindy, Tambaram, and Ambattur-Villivakkam directly on Shivani Technologies.")
+                    )
+            )
+    );
+
+    private static final Map<String, CareerGuideMeta> GUIDE_BY_SLUG = CAREER_GUIDES.stream()
+            .collect(Collectors.toMap(CareerGuideMeta::slug, g -> g, (a, b) -> a, LinkedHashMap::new));
 
     private static final Map<String, LandingSeoConfig> LANDING_BY_SLUG = CHENNAI_LANDING_PAGES.stream()
             .collect(Collectors.toMap(LandingSeoConfig::slug, cfg -> cfg, (a, b) -> a, LinkedHashMap::new));
@@ -224,6 +429,15 @@ public class SeoRenderService {
         String bareSlug = path.startsWith("/") ? path.substring(1) : path;
         if (LANDING_BY_SLUG.containsKey(bareSlug)) {
             return renderChennaiLandingPage(templateHtml, LANDING_BY_SLUG.get(bareSlug), activeJobs);
+        }
+
+        if ("/career-guides".equals(path)) {
+            return renderCareerGuidesHubPage(templateHtml);
+        }
+
+        if (path.startsWith("/career-guides/")) {
+            String guideSlug = path.substring("/career-guides/".length());
+            return renderCareerGuideDetailPage(templateHtml, guideSlug);
         }
 
         if (path.startsWith("/jobs/category/")) {
@@ -717,6 +931,7 @@ public class SeoRenderService {
                 ? job.getTags().stream().filter(Objects::nonNull).map(s -> s.toLowerCase(Locale.ROOT)).collect(Collectors.joining(" "))
                 : "";
         String combined = title + " " + tags + " " + desc;
+        String geoCombined = loc + " " + combined;
 
         return switch (slug) {
             case "jobs-in-chennai" -> loc.contains("chennai") || loc.contains("tamil nadu");
@@ -738,8 +953,146 @@ public class SeoRenderService {
                     || combined.contains("j2ee") || combined.contains("microservices");
             case "work-from-home-jobs-in-chennai" -> loc.contains("remote") || combined.contains("work from home")
                     || combined.contains("wfh") || combined.contains("hybrid");
+            case "jobs-in-omr-chennai" -> geoCombined.contains("omr") || geoCombined.contains("sholinganallur")
+                    || geoCombined.contains("taramani") || geoCombined.contains("tidel") || geoCombined.contains("siruseri")
+                    || geoCombined.contains("perungudi");
+            case "jobs-in-t-nagar-chennai" -> geoCombined.contains("t. nagar") || geoCombined.contains("t nagar")
+                    || geoCombined.contains("nungambakkam") || geoCombined.contains("kodambakkam") || geoCombined.contains("anna salai");
+            case "jobs-in-velachery-chennai" -> geoCombined.contains("velachery") || geoCombined.contains("taramani link");
+            case "jobs-in-guindy-chennai" -> geoCombined.contains("guindy") || geoCombined.contains("ekkatuthangal")
+                    || geoCombined.contains("olympia");
+            case "jobs-in-tambaram-chennai" -> geoCombined.contains("tambaram") || geoCombined.contains("mepz")
+                    || geoCombined.contains("chromepet") || geoCombined.contains("pallavaram") || geoCombined.contains("perungalathur");
+            case "jobs-in-ambattur-villivakkam-chennai" -> geoCombined.contains("ambattur")
+                    || geoCombined.contains("villivakkam") || geoCombined.contains("padi");
             default -> false;
         };
+    }
+
+    private RenderedPage renderCareerGuidesHubPage(String templateHtml) {
+        String title = "Chennai Career Guides &amp; IT Interview Prep | Shivani Technologies";
+        String desc = "Actionable fresher guides, Java & React interview preparation checklists, and Chennai IT corridor hiring insights on Shivani Technologies.";
+        String keywords = "Chennai fresher IT guide, Java interview prep, React interview questions, OMR Guindy salary guide, Shivani Technologies";
+
+        StringBuilder body = new StringBuilder();
+        body.append("<main style=\"max-width:960px;margin:0 auto;padding:24px;font-family:Inter,sans-serif;\">");
+        body.append("<nav><a href=\"/\">Home</a> / <span>Career Guides</span></nav>");
+        body.append("<h1>Chennai Career Guides &amp; Interview Preparation</h1>");
+        body.append("<p>").append(escapeHtml(desc)).append("</p><ul>");
+        List<Map<String, Object>> guideListItems = new ArrayList<>();
+        for (int i = 0; i < CAREER_GUIDES.size(); i++) {
+            CareerGuideMeta g = CAREER_GUIDES.get(i);
+            String href = "/career-guides/" + g.slug();
+            body.append("<li><a href=\"").append(href).append("\"><strong>")
+                    .append(escapeHtml(g.h1())).append("</strong></a> &ndash; ")
+                    .append(escapeHtml(g.summary())).append("</li>");
+
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("@type", "ListItem");
+            item.put("position", i + 1);
+            item.put("name", g.h1());
+            item.put("url", SITE_URL + href);
+            guideListItems.add(item);
+        }
+        body.append("</ul>");
+        appendChennaiLinksSection(body);
+        body.append("</main>");
+
+        Map<String, Object> listSchema = new LinkedHashMap<>();
+        listSchema.put("@context", "https://schema.org");
+        listSchema.put("@type", "ItemList");
+        listSchema.put("name", "Shivani Technologies Career Guides");
+        listSchema.put("url", SITE_URL + "/career-guides");
+        listSchema.put("numberOfItems", guideListItems.size());
+        listSchema.put("itemListElement", guideListItems);
+
+        return renderBasicPage(
+                HttpStatus.OK,
+                templateHtml,
+                title,
+                desc,
+                keywords,
+                "/career-guides",
+                false,
+                body.toString(),
+                List.of(
+                        buildBreadcrumbSchema(List.of(
+                                Map.entry("Home", "/"),
+                                Map.entry("Career Guides", "/career-guides")
+                        )),
+                        listSchema
+                )
+        );
+    }
+
+    private RenderedPage renderCareerGuideDetailPage(String templateHtml, String guideSlug) {
+        CareerGuideMeta guide = GUIDE_BY_SLUG.get(guideSlug);
+        if (guide == null) {
+            return renderBasicPage(
+                    HttpStatus.NOT_FOUND,
+                    templateHtml,
+                    "Career Guide Not Found | Shivani Technologies",
+                    "The requested career article could not be found.",
+                    "career guides Chennai",
+                    "/career-guides/" + guideSlug,
+                    true,
+                    "<main style=\"max-width:860px;margin:0 auto;padding:24px;\"><h1>Guide Not Found</h1><p><a href=\"/career-guides\">Browse all Career Guides</a></p></main>",
+                    List.of()
+            );
+        }
+
+        String path = "/career-guides/" + guide.slug();
+        StringBuilder body = new StringBuilder();
+        body.append("<main style=\"max-width:860px;margin:0 auto;padding:24px;font-family:Inter,sans-serif;\">");
+        body.append("<nav><a href=\"/\">Home</a> / <a href=\"/career-guides\">Career Guides</a> / <span>")
+                .append(escapeHtml(guide.h1())).append("</span></nav>");
+        body.append("<h1>").append(escapeHtml(guide.h1())).append("</h1>");
+        body.append("<p>").append(escapeHtml(guide.summary())).append(" (").append(escapeHtml(guide.readTime())).append(")</p>");
+        body.append("<section><h2>Key Action Checklist</h2><ul>");
+        for (String point : guide.keySections()) {
+            body.append("<li>").append(escapeHtml(point)).append("</li>");
+        }
+        body.append("</ul></section>");
+        appendFaqsSection(body, guide.faqs());
+        appendChennaiLinksSection(body);
+        body.append("</main>");
+
+        Map<String, Object> publisher = new LinkedHashMap<>();
+        publisher.put("@type", "Organization");
+        publisher.put("name", "Shivani Technologies");
+        publisher.put("logo", Map.of("@type", "ImageObject", "url", ORG_LOGO));
+
+        Map<String, Object> articleSchema = new LinkedHashMap<>();
+        articleSchema.put("@context", "https://schema.org");
+        articleSchema.put("@type", "Article");
+        articleSchema.put("headline", guide.h1());
+        articleSchema.put("description", guide.description());
+        articleSchema.put("datePublished", guide.datePublished());
+        articleSchema.put("dateModified", guide.datePublished());
+        articleSchema.put("image", ORG_LOGO);
+        articleSchema.put("author", Map.of("@type", "Organization", "name", "Shivani Technologies", "url", SITE_URL));
+        articleSchema.put("publisher", publisher);
+        articleSchema.put("mainEntityOfPage", Map.of("@type", "WebPage", "@id", SITE_URL + path));
+
+        return renderBasicPage(
+                HttpStatus.OK,
+                templateHtml,
+                guide.title(),
+                guide.description(),
+                guide.keywords(),
+                path,
+                false,
+                body.toString(),
+                List.of(
+                        articleSchema,
+                        buildBreadcrumbSchema(List.of(
+                                Map.entry("Home", "/"),
+                                Map.entry("Career Guides", "/career-guides"),
+                                Map.entry(guide.h1(), path)
+                        )),
+                        buildFaqSchema(guide.faqs())
+                )
+        );
     }
 
     private static void appendChennaiLinksSection(StringBuilder body) {

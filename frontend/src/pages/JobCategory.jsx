@@ -3,7 +3,7 @@ import { useParams, useLocation, Link } from 'react-router-dom';
 import axios from 'axios';
 import {
   ArrowLeft, MapPin, Briefcase, IndianRupee, GraduationCap,
-  CheckCircle2, Sparkles, Award, FileCheck2, ArrowRight
+  CheckCircle2, Sparkles, Award, FileCheck2, ArrowRight, Train, BookOpen
 } from 'lucide-react';
 import Seo from '../components/Seo';
 import JobCard from '../components/JobCard';
@@ -14,9 +14,12 @@ import { subscribeLiveSync } from '../utils/liveSync';
 import { buildBreadcrumbSchema, buildFaqSchema, buildJobListSchema } from '../utils/seoSchemas';
 import {
   CHENNAI_SEO_PAGES,
+  LOCATION_SEO_PAGES,
+  ALL_CHENNAI_SEO_PAGES,
   ADDITIONAL_CATEGORY_PAGES,
   matchesSeoCategory,
 } from '../data/seoLandingPages';
+import { CAREER_GUIDES } from '../data/careerGuides';
 
 export default function JobCategory({ onLoginClick, presetSlug }) {
   const { category } = useParams();
@@ -30,7 +33,7 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
   ).toLowerCase();
 
   const displayCategory = rawSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-  const chennaiConfig = CHENNAI_SEO_PAGES[rawSlug];
+  const chennaiConfig = ALL_CHENNAI_SEO_PAGES[rawSlug];
   const extraConfig = ADDITIONAL_CATEGORY_PAGES[rawSlug];
 
   const config = chennaiConfig || extraConfig || {
@@ -62,7 +65,14 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
         const filtered = allJobs.filter((job) => matchesSeoCategory(job, rawSlug));
 
         setMatchedJobs(filtered);
-        setRecentFallbackJobs(filtered.length === 0 ? allJobs.slice(0, 6) : []);
+        if (filtered.length === 0) {
+          const chennaiWide = allJobs.filter((job) =>
+            String(job.location || '').toLowerCase().includes('chennai')
+          );
+          setRecentFallbackJobs((chennaiWide.length > 0 ? chennaiWide : allJobs).slice(0, 6));
+        } else {
+          setRecentFallbackJobs([]);
+        }
 
         if (isSeeker) {
           const map = {};
@@ -117,7 +127,8 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
     schemas.push(buildFaqSchema(chennaiConfig.faqs));
   }
 
-  const siblingChennaiPages = Object.values(CHENNAI_SEO_PAGES).filter((p) => p.slug !== rawSlug);
+  const siblingRolePages = Object.values(CHENNAI_SEO_PAGES).filter((p) => p.slug !== rawSlug);
+  const siblingLocationPages = Object.values(LOCATION_SEO_PAGES).filter((p) => p.slug !== rawSlug);
 
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] min-h-[calc(100vh-80px)] py-8 sm:py-10 pb-16 px-4 transition-colors duration-300">
@@ -161,15 +172,22 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
             {config.introText}
           </p>
           {chennaiConfig && (
-            <div className="flex flex-wrap justify-center gap-2 pt-2">
-              {chennaiConfig.chennaiHubs.map((hub) => (
-                <span
-                  key={hub}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
-                >
-                  <MapPin className="w-3 h-3 text-blue-500" /> {hub}
-                </span>
-              ))}
+            <div className="space-y-2 pt-2">
+              <div className="flex flex-wrap justify-center gap-2">
+                {chennaiConfig.chennaiHubs.map((hub) => (
+                  <span
+                    key={hub}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                  >
+                    <MapPin className="w-3 h-3 text-blue-500" /> {hub}
+                  </span>
+                ))}
+              </div>
+              {chennaiConfig.transitNote && (
+                <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <Train className="w-3.5 h-3.5 text-blue-500" /> {chennaiConfig.transitNote}
+                </p>
+              )}
             </div>
           )}
         </section>
@@ -180,9 +198,14 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
               Latest Verified Openings ({matchedJobs.length})
             </h2>
-            <Link to="/test" className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
-              Take Skill Assessment <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link to="/career-guides" className="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 inline-flex items-center gap-1">
+                <BookOpen className="w-3.5 h-3.5" /> Prep Guides
+              </Link>
+              <Link to="/test" className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
+                Take Skill Assessment <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
 
           {loading ? (
@@ -204,7 +227,7 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
             <div className="space-y-6">
               <div className="text-center py-10 px-4 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
                 <p className="text-slate-600 dark:text-slate-300 font-medium mb-4">
-                  No active openings currently match this exact role filter. Employers update listings daily, or you can browse all active openings below.
+                  No active openings specifically mention this narrow corridor or role keyword right now. Employers update vacancies daily, and verified Chennai/India roles are shown below.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">
                   <Link to="/jobs" className="btn-primary py-2.5 px-6 text-sm font-semibold inline-flex">
@@ -219,7 +242,7 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
               {recentFallbackJobs.length > 0 && (
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
-                    Other Active Openings on Shivani Technologies
+                    Verified Openings Across Chennai &amp; India
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
                     {recentFallbackJobs.map((job) => (
@@ -239,7 +262,7 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
           )}
         </section>
 
-        {/* Rich SEO Details: Salary, Eligibility, Why Apply */}
+        {/* Rich SEO Details */}
         {chennaiConfig && (
           <div className="space-y-8 sm:space-y-10">
             <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 sm:p-8 shadow-sm">
@@ -325,21 +348,58 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
               </div>
             </section>
 
-            {/* Cross-links between Chennai SEO Landing Pages */}
-            <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 sm:p-8 shadow-sm">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-4">
-                Related Career Pages in Chennai
-              </h2>
-              <div className="flex flex-wrap gap-2.5">
-                {siblingChennaiPages.map((page) => (
-                  <Link
-                    key={page.slug}
-                    to={`/${page.slug}`}
-                    className="px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  >
-                    {page.shortLabel}
-                  </Link>
-                ))}
+            {/* Cross-links: Chennai Roles, Chennai Hiring Locations & Prep Guides */}
+            <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 sm:p-8 shadow-sm space-y-6">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-3">
+                  Explore Chennai Role Pages
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {siblingRolePages.map((page) => (
+                    <Link
+                      key={page.slug}
+                      to={`/${page.slug}`}
+                      className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                    >
+                      {page.shortLabel}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-3">
+                  Browse Chennai Hiring Locations
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {siblingLocationPages.map((locPage) => (
+                    <Link
+                      key={locPage.slug}
+                      to={`/${locPage.slug}`}
+                      className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                    >
+                      {locPage.shortLabel}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-3">
+                  Interview &amp; Fresher Career Guides
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {CAREER_GUIDES.map((guide) => (
+                    <Link
+                      key={guide.slug}
+                      to={`/career-guides/${guide.slug}`}
+                      className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-between gap-2"
+                    >
+                      <span className="truncate">{guide.h1}</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </Link>
+                  ))}
+                </div>
               </div>
             </section>
           </div>
