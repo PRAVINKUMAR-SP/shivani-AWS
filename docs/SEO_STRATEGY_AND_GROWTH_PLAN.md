@@ -80,23 +80,15 @@ Site verification file is already live at `frontend/public/googlef152ae70b4d76ae
 
 ---
 
-## 5. Google Analytics 4 (GA4) Setup & Custom Events
+## 5. Google Tag Manager (`GTM-5S38R4J5`) & GA4 Custom Events
 
-GA4 lazy initialization is wired in `frontend/src/utils/analytics.js` and `frontend/index.html`, and automatically sends SPA route views + conversion events once configured.
+Google Tag Manager (`GTM-5S38R4J5`) is installed directly in `frontend/index.html`, and `frontend/src/utils/analytics.js` pushes SPA route views and conversion events directly into `window.dataLayer` (while still supporting an optional direct `G-...` GA4 Measurement ID via `VITE_GA_MEASUREMENT_ID`).
 
-### Option A — Build-Time Environment Variable (Recommended on Render)
-1. Create a **GA4 Web Data Stream** for `https://shivanitech.in` in Google Analytics (`G-XXXXXXXXXX`).
-2. Add the environment variable in your Render dashboard (or frontend `.env.production`):
-   ```env
-   VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
-   ```
-3. Trigger a fresh build/deploy so Vite inlines `import.meta.env.VITE_GA_MEASUREMENT_ID`.
-
-### Option B — HTML Meta Tag Fallback
-Edit `frontend/index.html` and set your real Measurement ID:
-```html
-<meta name="ga-measurement-id" content="G-XXXXXXXXXX" />
-```
+### Connecting GA4 Inside Google Tag Manager (`GTM-5S38R4J5`)
+1. Open [Google Tag Manager](https://tagmanager.google.com/) -> container **`GTM-5S38R4J5`**.
+2. Create a **Google Tag** (or GA4 Event Tag) with your GA4 Measurement ID (`G-XXXXXXXXXX`) triggering on **Initialization - All Pages**.
+3. Create **Custom Event** triggers in GTM for any conversion events below you want to track separately, and submit/publish the GTM workspace.
+4. *(Optional standalone GA4 fallback)* If you ever want direct `gtag.js` loading without GTM, set `VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX` in Render environment variables or `<meta name="ga-measurement-id">` in `frontend/index.html`.
 
 ### Tracked Key Events (Mark as Key Events in GA4 Admin -> Events)
 | Event Name | Trigger Location | Parameters |
