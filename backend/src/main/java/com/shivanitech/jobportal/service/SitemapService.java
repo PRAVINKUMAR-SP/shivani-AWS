@@ -1,13 +1,17 @@
 package com.shivanitech.jobportal.service;
 
 import com.shivanitech.jobportal.model.Job;
+import com.shivanitech.jobportal.model.SeoResearchArticle;
 import com.shivanitech.jobportal.repository.JobRepository;
+import com.shivanitech.jobportal.repository.SeoResearchArticleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class SitemapService {
@@ -17,6 +21,9 @@ public class SitemapService {
 
     @Autowired
     private JobRepository jobRepository;
+
+    @Autowired(required = false)
+    private SeoResearchArticleRepository articleRepository;
 
     public String generateSitemapXml() {
         StringBuilder xml = new StringBuilder();
@@ -52,11 +59,26 @@ public class SitemapService {
         addUrl(xml, BASE_URL + "/jobs-in-ambattur-villivakkam-chennai", today, "weekly", "0.8");
 
         // Content Marketing & Career Guides Hub
+        Set<String> guideSlugs = new HashSet<>(List.of(
+                "fresher-it-job-guide-chennai",
+                "java-spring-boot-interview-questions-chennai",
+                "react-frontend-interview-prep-chennai",
+                "chennai-it-hubs-salary-commute-guide"
+        ));
         addUrl(xml, BASE_URL + "/career-guides", today, "weekly", "0.8");
-        addUrl(xml, BASE_URL + "/career-guides/fresher-it-job-guide-chennai", today, "monthly", "0.8");
-        addUrl(xml, BASE_URL + "/career-guides/java-spring-boot-interview-questions-chennai", today, "monthly", "0.8");
-        addUrl(xml, BASE_URL + "/career-guides/react-frontend-interview-prep-chennai", today, "monthly", "0.8");
-        addUrl(xml, BASE_URL + "/career-guides/chennai-it-hubs-salary-commute-guide", today, "monthly", "0.8");
+        for (String slug : guideSlugs) {
+            addUrl(xml, BASE_URL + "/career-guides/" + slug, today, "monthly", "0.8");
+        }
+        if (articleRepository != null) {
+            for (SeoResearchArticle pub : articleRepository.findPublished()) {
+                if (pub.getSlug() != null && !guideSlugs.contains(pub.getSlug())) {
+                    String lastmod = pub.getPublishedAt() != null
+                            ? pub.getPublishedAt().format(DATE_FORMATTER)
+                            : today;
+                    addUrl(xml, BASE_URL + "/career-guides/" + pub.getSlug(), lastmod, "weekly", "0.85");
+                }
+            }
+        }
 
         // Additional Category Pages
         addUrl(xml, BASE_URL + "/jobs/category/mnc", today, "weekly", "0.75");

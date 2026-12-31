@@ -1,27 +1,58 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { BookOpen, Clock, ArrowRight, Sparkles, Compass, Award } from 'lucide-react';
 import Seo from '../components/Seo';
 import { CAREER_GUIDES } from '../data/careerGuides';
 import { buildBreadcrumbSchema } from '../utils/seoSchemas';
 
-const GUIDE_CATEGORIES = ['All', 'Fresher Career', 'Interview Prep', 'Chennai Hiring Hubs'];
-
 export default function CareerGuidesPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [guides, setGuides] = useState(CAREER_GUIDES);
+
+  useEffect(() => {
+    let active = true;
+    axios.get('/api/public/seo/guides')
+      .then((res) => {
+        if (!active || !Array.isArray(res.data) || res.data.length === 0) return;
+        const normalizedDb = res.data.map((a) => ({
+          slug: a.slug,
+          category: a.category || 'Career Guide',
+          readTime: a.readTime || '6 min read',
+          datePublished: a.publishedAt ? String(a.publishedAt).substring(0, 10) : '2026-12-31',
+          title: a.title,
+          description: a.description,
+          keywords: a.keywords,
+          h1: a.h1,
+          summary: a.summary,
+          relatedLinks: Array.isArray(a.relatedLinks) ? a.relatedLinks : [],
+          sections: Array.isArray(a.sections) ? a.sections : [],
+          faqs: Array.isArray(a.faqs) ? a.faqs : [],
+        }));
+        const bySlug = new Map(normalizedDb.map((g) => [g.slug, g]));
+        CAREER_GUIDES.forEach((g) => {
+          if (!bySlug.has(g.slug)) bySlug.set(g.slug, g);
+        });
+        setGuides(Array.from(bySlug.values()));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  const categories = ['All', ...Array.from(new Set(guides.map((g) => g.category).filter(Boolean)))];
 
   const filteredGuides =
     selectedCategory === 'All'
-      ? CAREER_GUIDES
-      : CAREER_GUIDES.filter((g) => g.category === selectedCategory);
+      ? guides
+      : guides.filter((g) => g.category === selectedCategory);
 
   const itemListSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Chennai Career Guides & Interview Preparation',
     url: 'https://shivanitech.in/career-guides',
-    numberOfItems: CAREER_GUIDES.length,
-    itemListElement: CAREER_GUIDES.map((g, idx) => ({
+    numberOfItems: guides.length,
+    itemListElement: guides.map((g, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
       name: g.h1,
@@ -60,13 +91,13 @@ export default function CareerGuidesPage() {
             Chennai Career Guides &amp; Interview Prep
           </h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-lg leading-relaxed">
-            Practical playbooks written for Chennai software engineers and freshers preparing resumes, Java/React interviews, and local job searches.
+            Practical playbooks and original research written for Chennai software engineers and freshers preparing resumes, Java/React interviews, and local job searches.
           </p>
         </div>
 
         {/* Filter Chips */}
         <div className="flex flex-wrap justify-center gap-2 mb-8">
-          {GUIDE_CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               type="button"

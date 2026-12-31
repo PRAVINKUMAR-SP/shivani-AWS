@@ -43,7 +43,11 @@ public class MongoDatabaseService {
             "notifications",
             "contact_messages",
             "admin_mails",
-            "invites"
+            "invites",
+            "seo_prospects",
+            "seo_feedback_requests",
+            "seo_config",
+            "seo_research_articles"
     );
 
     @Value("${mongodb.uri:${MONGODB_URI:${backup.mongodb.uri:}}}")
@@ -157,6 +161,11 @@ public class MongoDatabaseService {
             createIndexSafe(db, "invites", Indexes.ascending("seekerId"), new IndexOptions().name("idx_invites_seeker"));
             createIndexSafe(db, "invites", Indexes.ascending("employerId"), new IndexOptions().name("idx_invites_employer"));
             createIndexSafe(db, "invites", Indexes.ascending("jobId"), new IndexOptions().name("idx_invites_job"));
+            createIndexSafe(db, "seo_prospects", Indexes.ascending("status"), new IndexOptions().name("idx_seo_prospects_status"));
+            createIndexSafe(db, "seo_prospects", Indexes.ascending("domain"), new IndexOptions().name("idx_seo_prospects_domain"));
+            createIndexSafe(db, "seo_feedback_requests", Indexes.ascending("status"), new IndexOptions().name("idx_seo_feedback_status"));
+            createIndexSafe(db, "seo_research_articles", Indexes.ascending("slug"), new IndexOptions().name("idx_seo_articles_slug").unique(true));
+            createIndexSafe(db, "seo_research_articles", Indexes.ascending("status"), new IndexOptions().name("idx_seo_articles_status"));
             log.info("Connected to MongoDB database '{}' and verified indexes.", databaseName);
         } catch (Exception e) {
             log.warn("MongoDB startup index initialization skipped/failed: {}", e.getMessage());

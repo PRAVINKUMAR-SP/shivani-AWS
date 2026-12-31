@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Home, Users, Briefcase, FileText, MessageSquare, Settings, CheckCircle, Shield, Trash2, Download, Activity, Mail, Menu, Database } from 'lucide-react';
+import { Home, Users, Briefcase, FileText, MessageSquare, Settings, CheckCircle, Shield, Trash2, Download, Activity, Mail, Menu, Database, Globe } from 'lucide-react';
+import AdminSeoAuthorityPanel from '../components/AdminSeoAuthorityPanel';
 import CustomDropdown from '../components/CustomDropdown';
 import DashboardSidebar from '../components/DashboardSidebar';
 import Seo from '../components/Seo';
@@ -590,7 +591,7 @@ const AdminDashboard = () => {
     ? jobsList.filter(j => (j.title || '').toLowerCase().includes(jobTitleFilter.toLowerCase()))
     : jobsList;
 
-  const isMoreTabActive = ['employers', 'test_results', 'messages', 'mail', 'settings'].includes(activeTab);
+  const isMoreTabActive = ['employers', 'test_results', 'messages', 'mail', 'seo', 'settings'].includes(activeTab);
 
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
 
@@ -617,6 +618,7 @@ const AdminDashboard = () => {
           <SidebarItem icon={CheckCircle} label="Test Results" active={activeTab === 'test_results'} onClick={() => selectTab('test_results')} />
           <SidebarItem icon={MessageSquare} label="Messages" active={activeTab === 'messages'} onClick={() => selectTab('messages')} />
           <SidebarItem icon={Mail} label="Mail Inbox" active={activeTab === 'mail'} onClick={() => selectTab('mail')} />
+          <SidebarItem icon={Globe} label="SEO Authority" active={activeTab === 'seo'} onClick={() => selectTab('seo')} />
           <SidebarItem icon={Settings} label="Settings" active={activeTab === 'settings'} onClick={() => selectTab('settings')} />
         </div>
 
@@ -1601,6 +1603,8 @@ const AdminDashboard = () => {
                 </div>
               </div>
             )}
+
+            {activeTab === 'seo' && <AdminSeoAuthorityPanel />}
 
             {activeTab === 'mail' && (
               <div className="space-y-6">

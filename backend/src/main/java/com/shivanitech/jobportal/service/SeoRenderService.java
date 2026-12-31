@@ -1,6 +1,7 @@
 package com.shivanitech.jobportal.service;
 
 import com.shivanitech.jobportal.model.Job;
+import com.shivanitech.jobportal.model.SeoResearchArticle;
 import com.shivanitech.jobportal.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
@@ -44,6 +45,9 @@ public class SeoRenderService {
 
     @Autowired(required = false)
     private JobRepository jobRepository;
+
+    @Autowired(required = false)
+    private ChennaiHiringReportService hiringReportService;
 
     private volatile String cachedTemplate;
 
@@ -979,9 +983,37 @@ public class SeoRenderService {
         body.append("<nav><a href=\"/\">Home</a> / <span>Career Guides</span></nav>");
         body.append("<h1>Chennai Career Guides &amp; Interview Preparation</h1>");
         body.append("<p>").append(escapeHtml(desc)).append("</p><ul>");
+
+        Map<String, CareerGuideMeta> combined = new LinkedHashMap<>();
+        if (hiringReportService != null) {
+            for (SeoResearchArticle pub : hiringReportService.getPublishedArticles()) {
+                if (pub.getSlug() != null) {
+                    String datePub = pub.getPublishedAt() != null
+                            ? pub.getPublishedAt().toLocalDate().toString()
+                            : LocalDate.now().toString();
+                    combined.put(pub.getSlug(), new CareerGuideMeta(
+                            pub.getSlug(),
+                            nonBlank(pub.getCategory(), "Career Guide"),
+                            nonBlank(pub.getTitle(), pub.getH1()),
+                            nonBlank(pub.getDescription(), pub.getSummary()),
+                            nonBlank(pub.getKeywords(), "Chennai IT jobs, Shivani Technologies"),
+                            nonBlank(pub.getH1(), pub.getSlug()),
+                            nonBlank(pub.getSummary(), ""),
+                            nonBlank(pub.getReadTime(), "6 min read"),
+                            datePub,
+                            Collections.emptyList(),
+                            Collections.emptyList()
+                    ));
+                }
+            }
+        }
+        for (CareerGuideMeta g : CAREER_GUIDES) {
+            combined.putIfAbsent(g.slug(), g);
+        }
+
         List<Map<String, Object>> guideListItems = new ArrayList<>();
-        for (int i = 0; i < CAREER_GUIDES.size(); i++) {
-            CareerGuideMeta g = CAREER_GUIDES.get(i);
+        int idx = 1;
+        for (CareerGuideMeta g : combined.values()) {
             String href = "/career-guides/" + g.slug();
             body.append("<li><a href=\"").append(href).append("\"><strong>")
                     .append(escapeHtml(g.h1())).append("</strong></a> &ndash; ")
@@ -989,7 +1021,7 @@ public class SeoRenderService {
 
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("@type", "ListItem");
-            item.put("position", i + 1);
+            item.put("position", idx++);
             item.put("name", g.h1());
             item.put("url", SITE_URL + href);
             guideListItems.add(item);
@@ -1026,6 +1058,12 @@ public class SeoRenderService {
     }
 
     private RenderedPage renderCareerGuideDetailPage(String templateHtml, String guideSlug) {
+        SeoResearchArticle dbPublished = hiringReportService != null
+                ? hiringReportService.getPublishedArticleBySlug(guideSlug).orElse(null)
+                : null;
+        if (dbPublished != null) {
+            return renderDynamicPublishedArticle(templateHtml, dbPublished);
+        }
         CareerGuideMeta guide = GUIDE_BY_SLUG.get(guideSlug);
         if (guide == null) {
             return renderBasicPage(
@@ -1092,6 +1130,102 @@ public class SeoRenderService {
                         )),
                         buildFaqSchema(guide.faqs())
                 )
+        );
+    }
+
+    @SuppressWarnings("unchecked")
+    private RenderedPage renderDynamicPublishedArticle(String templateHtml, SeoResearchArticle article) {
+        String path = "/career-guides/" + article.getSlug();
+        String datePub = article.getPublishedAt() != null
+                ? article.getPublishedAt().toLocalDate().toString()
+                : LocalDate.now().toString();
+        String h1 = nonBlank(article.getH1(), article.getTitle());
+
+        StringBuilder body = new StringBuilder();
+        body.append("<main style=\"max-width:860px;margin:0 auto;padding:24px;font-family:Inter,sans-serif;\">");
+        body.append("<nav><a href=\"/\">Home</a> / <a href=\"/career-guides\">Career Guides</a> / <span>")
+                .append(escapeHtml(h1)).append("</span></nav>");
+        body.append("<h1>").append(escapeHtml(h1)).append("</h1>");
+        body.append("<p>").append(escapeHtml(nonBlank(article.getSummary(), ""))).append("</p>");
+
+        if (Boolean.TRUE.equals(article.getUseLivePlatformData()) && hiringReportService != null) {
+            Map<String, Object> metrics = hiringReportService.computeLiveHiringMetrics();
+            body.append("<section><h2>Live Chennai Platform Hiring Snapshot</h2><ul>");
+            body.append("<li>Active Job Openings: ").append(metrics.get("activeJobsCount")).append("</li>");
+            body.append("<li>Chennai Openings: ").append(metrics.get("chennaiJobsCount")).append("</li>");
+            body.append("<li>Verified Employers: ").append(metrics.get("verifiedEmployersCount")).append("</li>");
+            body.append("<li>Completed Skill Assessments: ").append(metrics.get("completedSkillTestsCount")).append("</li>");
+            body.append("</ul></section>");
+        }
+
+        if (article.getSections() != null) {
+            for (Map<String, Object> sec : article.getSections()) {
+                body.append("<section><h2>").append(escapeHtml(String.valueOf(sec.getOrDefault("heading", "")))).append("</h2><ul>");
+                Object pts = sec.get("points");
+                if (pts instanceof List<?> list) {
+                    for (Object p : list) {
+                        body.append("<li>").append(escapeHtml(String.valueOf(p))).append("</li>");
+                    }
+                }
+                body.append("</ul></section>");
+            }
+        }
+
+        if (article.getMethodology() != null && !article.getMethodology().isBlank()) {
+            body.append("<section><h2>Methodology &amp; Sources</h2><p>")
+                    .append(escapeHtml(article.getMethodology())).append("</p></section>");
+        }
+
+        List<FaqItem> faqItems = new ArrayList<>();
+        if (article.getFaqs() != null) {
+            for (Map<String, String> f : article.getFaqs()) {
+                String q = f.get("question");
+                String a = f.get("answer");
+                if (q != null && a != null) faqItems.add(new FaqItem(q, a));
+            }
+        }
+        appendFaqsSection(body, faqItems);
+        appendChennaiLinksSection(body);
+        body.append("</main>");
+
+        Map<String, Object> publisher = new LinkedHashMap<>();
+        publisher.put("@type", "Organization");
+        publisher.put("name", "Shivani Technologies");
+        publisher.put("logo", Map.of("@type", "ImageObject", "url", ORG_LOGO));
+
+        Map<String, Object> articleSchema = new LinkedHashMap<>();
+        articleSchema.put("@context", "https://schema.org");
+        articleSchema.put("@type", "Article");
+        articleSchema.put("headline", h1);
+        articleSchema.put("description", nonBlank(article.getDescription(), ""));
+        articleSchema.put("datePublished", datePub);
+        articleSchema.put("dateModified", datePub);
+        articleSchema.put("image", ORG_LOGO);
+        articleSchema.put("author", Map.of("@type", "Organization", "name", nonBlank(article.getAuthorName(), "Shivani Technologies"), "url", SITE_URL));
+        articleSchema.put("publisher", publisher);
+        articleSchema.put("mainEntityOfPage", Map.of("@type", "WebPage", "@id", SITE_URL + path));
+
+        List<Map<String, Object>> schemas = new ArrayList<>();
+        schemas.add(articleSchema);
+        schemas.add(buildBreadcrumbSchema(List.of(
+                Map.entry("Home", "/"),
+                Map.entry("Career Guides", "/career-guides"),
+                Map.entry(h1, path)
+        )));
+        if (!faqItems.isEmpty()) {
+            schemas.add(buildFaqSchema(faqItems));
+        }
+
+        return renderBasicPage(
+                HttpStatus.OK,
+                templateHtml,
+                nonBlank(article.getTitle(), h1),
+                nonBlank(article.getDescription(), ""),
+                nonBlank(article.getKeywords(), "Chennai IT hiring report, Shivani Technologies"),
+                path,
+                false,
+                body.toString(),
+                schemas
         );
     }
 
