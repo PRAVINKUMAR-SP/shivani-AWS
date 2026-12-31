@@ -29,13 +29,16 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class Phase3SeoValidationTests {
 
-    private static final List<String> ALL_17_GROWTH_URLS = List.of(
+    private static final List<String> ALL_GROWTH_URLS = List.of(
             "/jobs-in-chennai",
             "/it-jobs-in-chennai",
             "/fresher-jobs-in-chennai",
             "/software-developer-jobs-in-chennai",
             "/react-developer-jobs-in-chennai",
             "/java-developer-jobs-in-chennai",
+            "/full-stack-developer-jobs-in-chennai",
+            "/python-developer-jobs-in-chennai",
+            "/software-testing-jobs-in-chennai",
             "/work-from-home-jobs-in-chennai",
             "/jobs-in-omr-chennai",
             "/jobs-in-t-nagar-chennai",
@@ -81,11 +84,12 @@ class Phase3SeoValidationTests {
         String sitemapXml = sitemapService.generateSitemapXml();
         assertTrue(sitemapXml.contains("https://shivanitech.in/career-guides</loc>"));
 
-        for (String path : ALL_17_GROWTH_URLS) {
+        for (String path : ALL_GROWTH_URLS) {
             SeoRenderService.RenderedPage rendered = seoRenderService.renderRoute(path);
             assertEquals(HttpStatus.OK, rendered.status(), "Expected 200 OK for " + path);
             String html = rendered.html();
 
+            assertFalse(html.contains("&amp;amp;"), "Double-escaped HTML entity detected on " + path);
             Matcher tm = titlePattern.matcher(html);
             assertTrue(tm.find(), "Missing <title> for " + path);
             String title = tm.group(1).trim();
@@ -104,6 +108,11 @@ class Phase3SeoValidationTests {
             assertTrue(html.contains("FAQPage"), "Missing FAQPage schema for " + path);
             assertTrue(sitemapXml.contains("https://shivanitech.in" + path + "</loc>"), "Missing sitemap URL: " + path);
         }
+
+        // Verify IT jobs in Chennai hub includes salary table and skills section without double-escaping
+        String itChennaiHtml = seoRenderService.renderRoute("/it-jobs-in-chennai").html();
+        assertTrue(itChennaiHtml.contains("<table>"));
+        assertTrue(itChennaiHtml.contains("Core Skills Employers Hire For"));
 
         // Verify corridor-tagged OMR job appears on both Chennai wide and OMR corridor SSR pages
         String chennaiHtml = seoRenderService.renderRoute("/jobs-in-chennai").html();
@@ -124,5 +133,18 @@ class Phase3SeoValidationTests {
 
         assertEquals(301, res.getStatus());
         assertEquals("https://shivanitech.in/jobs-in-chennai", res.getHeader("Location"));
+
+        MockHttpServletRequest itLegacyReq = new MockHttpServletRequest("GET", "/jobs/it/");
+        itLegacyReq.setServerName("shivanitech.in");
+        MockHttpServletResponse itLegacyRes = new MockHttpServletResponse();
+        filter.doFilter(itLegacyReq, itLegacyRes, chain);
+        assertEquals(301, itLegacyRes.getStatus());
+        assertEquals("https://shivanitech.in/it-jobs-in-chennai", itLegacyRes.getHeader("Location"));
+
+        MockHttpServletRequest dashReq = new MockHttpServletRequest("GET", "/admin-dashboard");
+        dashReq.setServerName("shivanitech.in");
+        MockHttpServletResponse dashRes = new MockHttpServletResponse();
+        filter.doFilter(dashReq, dashRes, chain);
+        assertEquals("noindex, nofollow", dashRes.getHeader("X-Robots-Tag"));
     }
 }

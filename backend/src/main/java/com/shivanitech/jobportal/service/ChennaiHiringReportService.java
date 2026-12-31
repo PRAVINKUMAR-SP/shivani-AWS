@@ -195,10 +195,10 @@ public class ChennaiHiringReportService {
         SeoResearchArticle report2027 = new SeoResearchArticle();
         report2027.setSlug("chennai-it-hiring-report-2027");
         report2027.setCategory("Chennai Hiring Report");
-        report2027.setTitle("Chennai IT Hiring Report 2027: Demand, Skills &amp; Salary Benchmarks | Shivani Technologies");
+        report2027.setTitle("Chennai IT Hiring Report 2027: Demand, Skills & Salary Benchmarks | Shivani Technologies");
         report2027.setDescription("Original 2027 Chennai hiring data report analyzing active openings across OMR, Guindy, Velachery, Tambaram, Villivakkam, tech stacks, and verified salary bands.");
         report2027.setKeywords("Chennai IT Hiring Report 2027, Chennai IT salary trends 2027, fresher hiring data Chennai, Shivani Technologies");
-        report2027.setH1("Chennai IT Jobs &amp; Salary Report 2027");
+        report2027.setH1("Chennai IT Jobs & Salary Report 2027");
         report2027.setSummary("Live platform intelligence summarizing active Chennai technology demand, corridor distribution, top employer skills, and compensation transparency.");
         report2027.setReadTime("8 min read");
         report2027.setMethodology("Aggregated live from active non-expired employer postings, verified employer approvals, candidate assessment completions, and submitted applications stored in Shivani Technologies MongoDB.");
@@ -212,7 +212,7 @@ public class ChennaiHiringReportService {
         report2027.setAuthorName("Shivani Research Team");
         report2027.setSections(List.of(
                 Map.of(
-                        "heading", "1. Research Methodology &amp; Data Scope",
+                        "heading", "1. Research Methodology & Data Scope",
                         "points", List.of(
                                 "Only active non-expired jobs with valid application deadlines are counted.",
                                 "Compensation averages exclude undisclosed/non-numeric listings and report the exact numeric sample size.",
@@ -220,7 +220,7 @@ public class ChennaiHiringReportService {
                         )
                 ),
                 Map.of(
-                        "heading", "2. Key Takeaways for Chennai Engineers &amp; Freshers",
+                        "heading", "2. Key Takeaways for Chennai Engineers & Freshers",
                         "points", List.of(
                                 "Java Spring Boot, React JS frontend UI, Full Stack, and QA automation lead active engineering demand.",
                                 "Employers increasingly favor candidates with verified 20-question technical assessments alongside clean PDF resumes."
@@ -239,7 +239,7 @@ public class ChennaiHiringReportService {
         ));
         report2027.setRelatedLinks(List.of(
                 Map.of("label", "Jobs in Chennai", "to", "/jobs-in-chennai"),
-                Map.of("label", "OMR &amp; Sholinganallur", "to", "/jobs-in-omr-chennai"),
+                Map.of("label", "OMR & Sholinganallur", "to", "/jobs-in-omr-chennai"),
                 Map.of("label", "Verified Employers", "to", "/companies")
         ));
         list.add(report2027);
@@ -256,12 +256,12 @@ public class ChennaiHiringReportService {
                 "Editorial guidance validated against Chennai recruiter screening criteria, fresher assessment logs, and graduate hiring workflows.",
                 List.of("Shivani Technologies Skill Assessment Curriculum", "Verified Chennai Fresher Employer Listings"),
                 List.of(
-                        Map.of("heading", "1. Core Technical Readiness &amp; Portfolio",
+                        Map.of("heading", "1. Core Technical Readiness & Portfolio",
                                 "points", List.of(
                                         "Target clean mastery of one primary stack (Core Java + Spring Boot OR JavaScript + React JS) alongside SQL.",
                                         "Host two complete projects on GitHub with live READMEs instead of generic template clones."
                                 )),
-                        Map.of("heading", "2. Screening &amp; Corridor Strategy",
+                        Map.of("heading", "2. Screening & Corridor Strategy",
                                 "points", List.of(
                                         "Apply across Tambaram MEPZ, Guindy Tech Parks, Ambattur IT Park, Villivakkam, and OMR training teams.",
                                         "Complete a timed 20-question technical test on /test to back your resume with verified accuracy."
@@ -284,18 +284,18 @@ public class ChennaiHiringReportService {
                 "Java Spring Boot Interview Guide for Chennai Developers | Shivani Technologies",
                 "Practical Java 17+, Spring Boot, REST API, SQL/MongoDB, and JWT authentication interview questions with preparation exercises.",
                 "Java Spring Boot Interview Guide, Java interview questions Chennai, backend developer prep, Shivani Technologies",
-                "Java Spring Boot Interview Guide – Questions &amp; Practical Prep",
+                "Java Spring Boot Interview Guide – Questions & Practical Prep",
                 "Focused interview preparation resource covering Java collections, streams, Spring Boot REST architecture, database indexing, and security.",
                 "7 min read",
                 "Curated from technical assessment benchmarks and production Spring Boot backend patterns used across Chennai IT teams.",
                 List.of("Shivani Backend Assessment Question Bank", "Production Spring Boot Engineering Standards"),
                 List.of(
-                        Map.of("heading", "1. Core Java &amp; Concurrency Fundamentals",
+                        Map.of("heading", "1. Core Java & Concurrency Fundamentals",
                                 "points", List.of(
                                         "Know HashMap internals, ConcurrentHashMap concurrency model, equals/hashCode rules, and Stream collectors.",
                                         "Practice Java 17 records, exception hierarchies, and clean immutable DTO modeling."
                                 )),
-                        Map.of("heading", "2. Spring Boot APIs, Databases &amp; Security",
+                        Map.of("heading", "2. Spring Boot APIs, Databases & Security",
                                 "points", List.of(
                                         "Be ready to walk through stateless JWT auth filters, validation error handlers, and REST idempotency.",
                                         "Understand indexing, query plans, N+1 avoidance, and connection pool tuning."
@@ -314,21 +314,21 @@ public class ChennaiHiringReportService {
         list.add(publishedGuide(
                 "react-frontend-interview-prep-chennai",
                 "Interview Prep",
-                "React Developer Career Roadmap – Chennai &amp; Frontend Prep | Shivani Technologies",
+                "React Developer Career Roadmap – Chennai & Frontend Prep | Shivani Technologies",
                 "Complete React developer roadmap covering hooks, state architecture, performance optimization, portfolio builds, and Chennai frontend interviews.",
                 "React Developer Career Roadmap Chennai, React JS interview guide, frontend engineer jobs Chennai, Shivani Technologies",
                 "React Developer Career Roadmap – Chennai",
                 "Actionable frontend preparation guide covering React hooks, machine coding rounds, Core Web Vitals, and Chennai frontend hiring.",
                 "6 min read",
                 "Aligned with modern React 19 UI engineering workflows and recruiter evaluation rubrics for Chennai SaaS and product teams.",
-                List.of("Frontend &amp; React Assessment Bank", "Modern Web Performance &amp; Core Web Vitals Standards"),
+                List.of("Frontend & React Assessment Bank", "Modern Web Performance & Core Web Vitals Standards"),
                 List.of(
-                        Map.of("heading", "1. Hooks, Lifecycle &amp; Clean State",
+                        Map.of("heading", "1. Hooks, Lifecycle & Clean State",
                                 "points", List.of(
                                         "Explain effect cleanup, stale closures, controlled forms, and avoiding redundant effects.",
                                         "Build real UI patterns: debounced search filters, accessible drawers, and optimistic save/apply buttons."
                                 )),
-                        Map.of("heading", "2. Speed, SEO &amp; Production Readiness",
+                        Map.of("heading", "2. Speed, SEO & Production Readiness",
                                 "points", List.of(
                                         "Master route-level code splitting, WebP image sizing, semantic H1-H3 structure, and schema/meta hygiene."
                                 ))
@@ -377,7 +377,7 @@ public class ChennaiHiringReportService {
         a.setRelatedLinks(relatedLinks);
         a.setStatus("PUBLISHED");
         a.setAuthorName("Shivani Editorial Team");
-        a.setReviewerName("SEO &amp; Technical Lead");
+        a.setReviewerName("SEO & Technical Lead");
         a.setPublishedAt(LocalDate.of(2026, 12, 31).atStartOfDay());
         return a;
     }

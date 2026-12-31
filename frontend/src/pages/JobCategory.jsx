@@ -18,6 +18,8 @@ import {
   ALL_CHENNAI_SEO_PAGES,
   ADDITIONAL_CATEGORY_PAGES,
   matchesSeoCategory,
+  getSkillsForSeoSlug,
+  getSalaryTiersForSeoSlug,
 } from '../data/seoLandingPages';
 import { CAREER_GUIDES } from '../data/careerGuides';
 
@@ -129,6 +131,8 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
 
   const siblingRolePages = Object.values(CHENNAI_SEO_PAGES).filter((p) => p.slug !== rawSlug);
   const siblingLocationPages = Object.values(LOCATION_SEO_PAGES).filter((p) => p.slug !== rawSlug);
+  const topSkills = getSkillsForSeoSlug(rawSlug);
+  const salaryTiers = getSalaryTiersForSeoSlug(rawSlug);
 
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] min-h-[calc(100vh-80px)] py-8 sm:py-10 pb-16 px-4 transition-colors duration-300">
@@ -307,6 +311,49 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
                     <span>{point}</span>
                   </div>
                 ))}
+              </div>
+
+              {/* Core In-Demand Tech Stacks */}
+              <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-700">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
+                  Core Skills Chennai Employers Filter For
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {topSkills.map((skill) => (
+                    <Link
+                      key={skill}
+                      to={`/jobs?q=${encodeURIComponent(skill.split(/[/(]/)[0].trim())}`}
+                      className="px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-900/30 border border-blue-200/60 dark:border-blue-800/50 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
+                    >
+                      {skill}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {/* Semantic Experience & Salary Table (matches SSR table) */}
+              <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-700 overflow-x-auto">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
+                  Chennai Compensation &amp; Corridor Breakdown
+                </h3>
+                <table className="w-full text-left text-xs sm:text-sm border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                  <thead className="bg-slate-50 dark:bg-slate-900/70 text-slate-500 dark:text-slate-400 uppercase text-[11px]">
+                    <tr>
+                      <th className="px-4 py-2.5">Experience Level</th>
+                      <th className="px-4 py-2.5">Typical Package</th>
+                      <th className="px-4 py-2.5">Key Hiring Hubs</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                    {salaryTiers.map((row) => (
+                      <tr key={row.level}>
+                        <td className="px-4 py-2.5 font-semibold text-slate-800 dark:text-slate-100">{row.level}</td>
+                        <td className="px-4 py-2.5 font-bold text-emerald-600 dark:text-emerald-400">{row.packageRange}</td>
+                        <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{row.hubs}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
 

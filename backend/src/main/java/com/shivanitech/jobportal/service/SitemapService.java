@@ -48,6 +48,9 @@ public class SitemapService {
         addUrl(xml, BASE_URL + "/software-developer-jobs-in-chennai", today, "daily", "0.9");
         addUrl(xml, BASE_URL + "/react-developer-jobs-in-chennai", today, "daily", "0.85");
         addUrl(xml, BASE_URL + "/java-developer-jobs-in-chennai", today, "daily", "0.85");
+        addUrl(xml, BASE_URL + "/full-stack-developer-jobs-in-chennai", today, "daily", "0.85");
+        addUrl(xml, BASE_URL + "/python-developer-jobs-in-chennai", today, "daily", "0.85");
+        addUrl(xml, BASE_URL + "/software-testing-jobs-in-chennai", today, "daily", "0.85");
         addUrl(xml, BASE_URL + "/work-from-home-jobs-in-chennai", today, "daily", "0.85");
 
         // Chennai Micro-Location SEO Pages

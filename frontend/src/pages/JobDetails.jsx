@@ -14,6 +14,7 @@ import { toast } from 'react-toastify';
 import { subscribeLiveSync } from '../utils/liveSync';
 import { trackEvent } from '../utils/analytics';
 import { buildBreadcrumbSchema, buildJobPostingSchema } from '../utils/seoSchemas';
+import { getRelatedChennaiTracksForJob } from '../data/seoLandingPages';
 
 export default function JobDetails({ onLoginClick }) {
   const { id } = useParams();
@@ -414,6 +415,23 @@ export default function JobDetails({ onLoginClick }) {
                 </div>
               </div>
             )}
+
+            <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">
+                Explore Chennai Career Tracks
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {getRelatedChennaiTracksForJob(job).map((track) => (
+                  <Link
+                    key={track.to}
+                    to={track.to}
+                    className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                  >
+                    {track.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

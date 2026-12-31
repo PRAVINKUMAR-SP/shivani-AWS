@@ -312,7 +312,9 @@ public class GoogleSearchConsoleService {
                 String lower = keyVal.toLowerCase(Locale.ROOT);
                 boolean isChennai = lower.contains("chennai") || lower.contains("omr") || lower.contains("guindy")
                         || lower.contains("velachery") || lower.contains("tambaram")
-                        || lower.contains("t nagar") || lower.contains("villivakkam");
+                        || lower.contains("t nagar") || lower.contains("t. nagar")
+                        || lower.contains("villivakkam") || lower.contains("ambattur")
+                        || lower.contains("sholinganallur") || lower.contains("siruseri");
                 row.put("isChennaiTarget", isChennai);
             }
             list.add(row);

@@ -36,12 +36,16 @@ const HOME_FAQS = [
 ];
 
 const TRENDING_SEARCHES = [
+  { label: 'IT Jobs in Chennai', to: '/it-jobs-in-chennai' },
   { label: 'Jobs in Chennai', to: '/jobs-in-chennai' },
-  { label: 'IT Jobs Chennai', to: '/it-jobs-in-chennai' },
-  { label: 'React Developer Chennai', to: '/react-developer-jobs-in-chennai' },
-  { label: 'Java Developer Chennai', to: '/java-developer-jobs-in-chennai' },
-  { label: 'Fresher Jobs Chennai', to: '/fresher-jobs-in-chennai' },
-  { label: 'WFH Chennai', to: '/work-from-home-jobs-in-chennai' },
+  { label: 'Freshers Jobs in Chennai', to: '/fresher-jobs-in-chennai' },
+  { label: 'Software Developer Jobs in Chennai', to: '/software-developer-jobs-in-chennai' },
+  { label: 'React Developer Jobs in Chennai', to: '/react-developer-jobs-in-chennai' },
+  { label: 'Java Developer Jobs in Chennai', to: '/java-developer-jobs-in-chennai' },
+  { label: 'Full Stack Chennai', to: '/full-stack-developer-jobs-in-chennai' },
+  { label: 'Python Chennai', to: '/python-developer-jobs-in-chennai' },
+  { label: 'QA Testing Chennai', to: '/software-testing-jobs-in-chennai' },
+  { label: 'Work From Home Chennai', to: '/work-from-home-jobs-in-chennai' },
 ];
 
 const WORKFLOW_STEPS = [
@@ -180,9 +184,9 @@ const LandingPage = ({ onLoginClick }) => {
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] flex flex-col transition-colors duration-300">
       <Seo
-        title="Shivani Technologies | IT Jobs in Chennai, Fresher Roles &amp; Hiring Platform"
-        description="Find verified IT, Java, React, and fresher jobs in Chennai &amp; India. Take technical skill assessments, track applications live, or hire top tech talent."
-        keywords="Shivani Technologies, shivanitech, IT jobs Chennai, fresher IT jobs, Java developer jobs, software engineer jobs India, hiring portal, career platform"
+        title="IT Jobs in Chennai &amp; Fresher Tech Hiring | Shivani Technologies"
+        description="Find verified IT jobs in Chennai, Java, React, Python, Full Stack, QA testing, and fresher developer vacancies. Take skill assessments and apply directly on Shivani Technologies."
+        keywords="IT Jobs in Chennai, Jobs in Chennai, Freshers Jobs in Chennai, Software Developer Jobs in Chennai, Java Developer Jobs Chennai, React Developer Jobs Chennai, Full Stack Developer Chennai, Shivani Technologies"
         path="/"
         jsonLd={[
           buildOrganizationSchema(),
@@ -198,15 +202,15 @@ const LandingPage = ({ onLoginClick }) => {
         <div className="max-w-5xl mx-auto text-center space-y-5 sm:space-y-7 relative z-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 text-xs sm:text-sm font-semibold">
             <Briefcase className="w-3.5 h-3.5" />
-            Verified Hiring &amp; Career Platform
+            Verified Chennai IT &amp; Tech Hiring Platform
           </div>
 
           <h1 className="text-[1.85rem] sm:text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.15]">
-            Build your <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">next career move</span> <br className="hidden md:block" />with Shivani Technologies
+            Find <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">IT Jobs in Chennai</span> <br className="hidden md:block" />&amp; Launch Your Tech Career
           </h1>
 
           <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed px-1">
-            Discover verified tech and enterprise roles, showcase skills through timed assessments, and connect directly with hiring managers across India.
+            Discover verified IT, Software Developer, Java, React, Python, QA, and Fresher roles in Chennai &amp; across India — showcase technical assessments and apply directly.
           </p>
 
           {/* Hero Inline Search */}

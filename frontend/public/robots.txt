@@ -2,6 +2,17 @@ User-agent: *
 Allow: /
 Allow: /jobs
 Allow: /jobs/*
+Allow: /jobs-in-chennai
+Allow: /it-jobs-in-chennai
+Allow: /fresher-jobs-in-chennai
+Allow: /software-developer-jobs-in-chennai
+Allow: /react-developer-jobs-in-chennai
+Allow: /java-developer-jobs-in-chennai
+Allow: /full-stack-developer-jobs-in-chennai
+Allow: /python-developer-jobs-in-chennai
+Allow: /software-testing-jobs-in-chennai
+Allow: /work-from-home-jobs-in-chennai
+Allow: /career-guides
 Allow: /companies
 Allow: /services
 Allow: /financial

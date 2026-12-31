@@ -84,6 +84,9 @@ function AnimatedRoutes({ onOpenAuth }) {
           <Route path="/software-developer-jobs-in-chennai" element={<JobCategory presetSlug="software-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
           <Route path="/react-developer-jobs-in-chennai" element={<JobCategory presetSlug="react-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
           <Route path="/java-developer-jobs-in-chennai" element={<JobCategory presetSlug="java-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/full-stack-developer-jobs-in-chennai" element={<JobCategory presetSlug="full-stack-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/python-developer-jobs-in-chennai" element={<JobCategory presetSlug="python-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/software-testing-jobs-in-chennai" element={<JobCategory presetSlug="software-testing-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
           <Route path="/work-from-home-jobs-in-chennai" element={<JobCategory presetSlug="work-from-home-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
           <Route path="/jobs-in-omr-chennai" element={<JobCategory presetSlug="jobs-in-omr-chennai" onLoginClick={onOpenAuth} />} />
           <Route path="/jobs-in-t-nagar-chennai" element={<JobCategory presetSlug="jobs-in-t-nagar-chennai" onLoginClick={onOpenAuth} />} />
@@ -94,9 +97,14 @@ function AnimatedRoutes({ onOpenAuth }) {
           <Route path="/career-guides" element={<CareerGuidesPage />} />
           <Route path="/career-guides/:slug" element={<CareerGuideDetails />} />
           <Route path="/jobs/chennai" element={<Navigate to="/jobs-in-chennai" replace />} />
+          <Route path="/jobs/it" element={<Navigate to="/it-jobs-in-chennai" replace />} />
           <Route path="/jobs/fresher" element={<Navigate to="/fresher-jobs-in-chennai" replace />} />
           <Route path="/jobs/software-developer" element={<Navigate to="/software-developer-jobs-in-chennai" replace />} />
+          <Route path="/jobs/react-developer" element={<Navigate to="/react-developer-jobs-in-chennai" replace />} />
           <Route path="/jobs/java-developer" element={<Navigate to="/java-developer-jobs-in-chennai" replace />} />
+          <Route path="/jobs/full-stack" element={<Navigate to="/full-stack-developer-jobs-in-chennai" replace />} />
+          <Route path="/jobs/python" element={<Navigate to="/python-developer-jobs-in-chennai" replace />} />
+          <Route path="/jobs/qa" element={<Navigate to="/software-testing-jobs-in-chennai" replace />} />
           <Route path="/jobs/category/remote" element={<Navigate to="/work-from-home-jobs-in-chennai" replace />} />
           <Route path="/jobs/category/:category" element={<JobCategory onLoginClick={onOpenAuth} />} />
           <Route path="/jobs/:id" element={<JobDetails onLoginClick={onOpenAuth} />} />

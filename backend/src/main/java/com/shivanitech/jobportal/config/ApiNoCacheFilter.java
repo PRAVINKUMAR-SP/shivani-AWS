@@ -17,12 +17,34 @@ public class ApiNoCacheFilter extends OncePerRequestFilter {
 
     private static final String CANONICAL_HOST = "shivanitech.in";
 
-    private static final Map<String, String> LEGACY_SEO_REDIRECTS = Map.of(
-            "/jobs/chennai", "/jobs-in-chennai",
-            "/jobs/fresher", "/fresher-jobs-in-chennai",
-            "/jobs/software-developer", "/software-developer-jobs-in-chennai",
-            "/jobs/java-developer", "/java-developer-jobs-in-chennai",
-            "/jobs/category/remote", "/work-from-home-jobs-in-chennai"
+    private static final Map<String, String> LEGACY_SEO_REDIRECTS = Map.ofEntries(
+            Map.entry("/jobs/chennai", "/jobs-in-chennai"),
+            Map.entry("/jobs/it", "/it-jobs-in-chennai"),
+            Map.entry("/jobs/it-chennai", "/it-jobs-in-chennai"),
+            Map.entry("/jobs/fresher", "/fresher-jobs-in-chennai"),
+            Map.entry("/jobs/software-developer", "/software-developer-jobs-in-chennai"),
+            Map.entry("/jobs/react-developer", "/react-developer-jobs-in-chennai"),
+            Map.entry("/jobs/java-developer", "/java-developer-jobs-in-chennai"),
+            Map.entry("/jobs/full-stack", "/full-stack-developer-jobs-in-chennai"),
+            Map.entry("/jobs/python", "/python-developer-jobs-in-chennai"),
+            Map.entry("/jobs/qa", "/software-testing-jobs-in-chennai"),
+            Map.entry("/jobs/testing", "/software-testing-jobs-in-chennai"),
+            Map.entry("/jobs/category/remote", "/work-from-home-jobs-in-chennai"),
+            Map.entry("/jobs/category/fresher", "/fresher-jobs-in-chennai"),
+            Map.entry("/jobs/category/software-developer", "/software-developer-jobs-in-chennai"),
+            Map.entry("/jobs/category/react-developer", "/react-developer-jobs-in-chennai"),
+            Map.entry("/jobs/category/java-developer", "/java-developer-jobs-in-chennai"),
+            Map.entry("/jobs/category/full-stack", "/full-stack-developer-jobs-in-chennai"),
+            Map.entry("/jobs/category/python", "/python-developer-jobs-in-chennai"),
+            Map.entry("/jobs/category/qa", "/software-testing-jobs-in-chennai"),
+            Map.entry("/jobs/category/testing", "/software-testing-jobs-in-chennai"),
+            Map.entry("/jobs/omr", "/jobs-in-omr-chennai"),
+            Map.entry("/jobs/guindy", "/jobs-in-guindy-chennai"),
+            Map.entry("/jobs/velachery", "/jobs-in-velachery-chennai"),
+            Map.entry("/jobs/tambaram", "/jobs-in-tambaram-chennai"),
+            Map.entry("/jobs/t-nagar", "/jobs-in-t-nagar-chennai"),
+            Map.entry("/jobs/ambattur", "/jobs-in-ambattur-villivakkam-chennai"),
+            Map.entry("/jobs/villivakkam", "/jobs-in-ambattur-villivakkam-chennai")
     );
 
     @Override
@@ -69,8 +91,14 @@ public class ApiNoCacheFilter extends OncePerRequestFilter {
         }
 
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+        response.setHeader("X-Content-Type-Options", "nosniff");
 
         if (path != null) {
+            if ("/seeker-dashboard".equals(path) || "/employer-dashboard".equals(path)
+                    || "/admin-dashboard".equals(path) || "/mobile-auth".equals(path)
+                    || "/reset-password".equals(path)) {
+                response.setHeader("X-Robots-Tag", "noindex, nofollow");
+            }
             if (path.startsWith("/api/") && !path.startsWith("/api/uploads/")) {
                 response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store, no-cache, must-revalidate, max-age=0");
                 response.setHeader(HttpHeaders.PRAGMA, "no-cache");
