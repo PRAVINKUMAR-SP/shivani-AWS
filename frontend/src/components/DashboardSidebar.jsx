@@ -113,7 +113,7 @@ const DashboardSidebar = ({
       >
         <div className="flex justify-between items-center mb-5 pb-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <img src="/logo.png" alt="Shivani Tech" className="w-8 h-8 rounded-full shrink-0" />
+            <img src="/logo.webp" alt="Shivani Technologies Logo" width="32" height="32" decoding="async" className="w-8 h-8 rounded-full shrink-0" />
             <span className="font-bold text-lg text-slate-900 dark:text-white truncate">{title}</span>
           </div>
           <button

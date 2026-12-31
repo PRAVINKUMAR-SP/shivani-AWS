@@ -5,6 +5,8 @@ import { Clock, CheckCircle, AlertCircle, Code, Server, Database, Monitor, FileC
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import Seo from '../components/Seo';
+import { buildBreadcrumbSchema } from '../utils/seoSchemas';
+import { trackEvent } from '../utils/analytics';
 
 // Helper to generate 20 questions for each category
 
@@ -53,6 +55,11 @@ const TestPage = ({ onLoginClick }) => {
           totalQuestions: selectedCategory.qBank.length,
           testTitle: selectedCategory.title
         });
+        trackEvent('complete_skill_test', {
+          category: selectedCategory.title,
+          score: newScore,
+          total_questions: selectedCategory.qBank.length
+        });
         toast.success(`${selectedCategory.title} assessment submitted!`);
       } catch (error) {
         console.error("Failed to save test result", error);
@@ -79,13 +86,19 @@ const TestPage = ({ onLoginClick }) => {
     setTimeLeft(20);
     setTestFinished(false);
     setSelectedAnswers(Array(20).fill(null));
+    trackEvent('start_skill_test', { category: category.title });
     toast.info(`Started ${category.title} assessment`);
   };
 
   if (!user) {
     return (
       <div className="min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-[#0f172a] flex items-center justify-center p-4 transition-colors duration-300">
-        <Seo title="Skill Assessments | Shivani Technologies" description="Take timed technical skill assessments in Frontend, Backend, Java, Python, React, and MERN." path="/test" />
+        <Seo
+          title="Skill Assessments | Shivani Technologies"
+          description="Take timed technical skill assessments in Frontend, Backend, Java, Python, React, and MERN."
+          path="/test"
+          jsonLd={buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Skill Assessments', path: '/test' }])}
+        />
         <div className="card max-w-md w-full p-6 sm:p-8 text-center space-y-5 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
           <div className="w-16 h-16 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-full flex items-center justify-center mx-auto"><AlertCircle className="w-8 h-8" /></div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Skill Assessments</h1>
@@ -126,7 +139,12 @@ const TestPage = ({ onLoginClick }) => {
   if (!testStarted) {
     return (
       <div className="bg-slate-50 dark:bg-[#0f172a] min-h-[calc(100vh-80px)] py-8 sm:py-12 px-4 transition-colors duration-300">
-        <Seo title="Skill Assessments | Shivani Technologies" description="Select a specialized domain test to validate your technical expertise." path="/test" />
+        <Seo
+          title="Skill Assessments | Shivani Technologies"
+          description="Select a specialized domain test to validate your technical expertise."
+          path="/test"
+          jsonLd={buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Skill Assessments', path: '/test' }])}
+        />
         <div className="max-w-7xl mx-auto">
           <div className="text-center space-y-3 sm:space-y-4 mb-8 sm:mb-12">
             <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white">Skill Assessments</h1>

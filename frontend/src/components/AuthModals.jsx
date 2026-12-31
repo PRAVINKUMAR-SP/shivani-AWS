@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
 import CountryCodeDropdown from './CountryCodeDropdown';
-import { useGoogleLogin } from '@react-oauth/google';
+import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
@@ -363,7 +363,7 @@ const AuthModals = ({ isOpen, onClose }) => {
               </button>
             ) : (
               <div className="flex items-center gap-2 pl-1">
-                <img src="/logo.png" alt="Shivani Tech" className="w-7 h-7 rounded-full shadow-sm" />
+                <img src="/logo.webp" alt="Shivani Technologies Logo" width="28" height="28" decoding="async" className="w-7 h-7 rounded-full shadow-sm" />
                 <span className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">Shivani Tech</span>
               </div>
             )}
@@ -849,4 +849,10 @@ const AuthModals = ({ isOpen, onClose }) => {
   );
 };
 
-export default AuthModals;
+export default function AuthModalsWithProvider(props) {
+  return (
+    <GoogleOAuthProvider clientId="409550030080-3us131eki79rkudl2843ocg31m4t5aa9.apps.googleusercontent.com">
+      <AuthModals {...props} />
+    </GoogleOAuthProvider>
+  );
+}

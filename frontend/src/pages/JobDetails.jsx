@@ -8,10 +8,12 @@ import {
 } from 'lucide-react';
 import Seo from '../components/Seo';
 import { JobDetailsSkeleton } from '../components/PageLoader';
-import { getInitials, resolveAssetUrl } from '../utils/helpers';
+import { getInitials, resolveAssetUrl, getJobPath } from '../utils/helpers';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
 import { subscribeLiveSync } from '../utils/liveSync';
+import { trackEvent } from '../utils/analytics';
+import { buildBreadcrumbSchema, buildJobPostingSchema } from '../utils/seoSchemas';
 
 export default function JobDetails({ onLoginClick }) {
   const { id } = useParams();
@@ -88,6 +90,7 @@ export default function JobDetails({ onLoginClick }) {
       setApplying(true);
       await axios.post(`/api/applications/${numericId}`);
       setHasApplied(true);
+      trackEvent('apply_job', { job_id: String(numericId), source: 'job_details' });
       toast.success('Application submitted successfully!');
     } catch (err) {
       const msg = typeof err.response?.data === 'string'
@@ -140,7 +143,7 @@ export default function JobDetails({ onLoginClick }) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 bg-slate-50 dark:bg-[#0f172a] text-center">
         <Seo title="Job Not Found | Shivani Technologies" description="This vacancy may have expired or is no longer accepting applications." noindex={true} />
-        <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white mb-3">Job Listing Expired or Unavailable</h2>
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white mb-3">Job Listing Expired or Unavailable</h1>
         <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-md">{error || 'The requested job posting is no longer available.'}</p>
         <Link to="/jobs" className="btn-primary py-2.5 px-6 text-sm font-semibold inline-flex items-center gap-2">
           <ArrowLeft className="w-4 h-4" /> Browse Active Jobs
@@ -150,44 +153,13 @@ export default function JobDetails({ onLoginClick }) {
   }
 
   const datePostedStr = job.postedAt ? job.postedAt.substring(0, 10) : new Date().toISOString().substring(0, 10);
-  const validThroughDate = new Date(new Date(datePostedStr).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
-
-  const jobDescriptionHtml = job.description
-    ? `<p>${job.description}</p>`
-    : `<p>Exciting career opportunity for <strong>${job.title}</strong> at <strong>${job.company}</strong> in ${job.location || 'Chennai, India'}. Key competencies include: ${job.tags && job.tags.length > 0 ? job.tags.join(', ') : 'Software, IT'}. Join a dynamic workforce and advance your professional journey on Shivani Technologies.</p>`;
-
-  const jobPostingSchema = {
-    "@context": "https://schema.org",
-    "@type": "JobPosting",
-    "title": job.title,
-    "description": jobDescriptionHtml,
-    "datePosted": datePostedStr,
-    "validThrough": validThroughDate,
-    "employmentType": job.type?.toUpperCase().includes('PART') ? 'PART_TIME' : job.type?.toUpperCase().includes('INTERN') ? 'INTERN' : 'FULL_TIME',
-    "hiringOrganization": {
-      "@type": "Organization",
-      "name": job.company || "Shivani Technologies Partner",
-      "sameAs": "https://shivanitech.in"
-    },
-    "jobLocation": {
-      "@type": "Place",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": job.location || "Chennai",
-        "addressRegion": "Tamil Nadu",
-        "addressCountry": "IN"
-      }
-    },
-    "baseSalary": {
-      "@type": "MonetaryAmount",
-      "currency": "INR",
-      "value": {
-        "@type": "QuantitativeValue",
-        "value": job.salary || "Best in Industry",
-        "unitText": "YEAR"
-      }
-    }
-  };
+  const canonicalJobPath = getJobPath(job);
+  const jobPostingSchema = buildJobPostingSchema(job);
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Jobs', path: '/jobs' },
+    { name: job.title, path: canonicalJobPath },
+  ]);
 
   const seoTitle = `${job.title} at ${job.company} - ${job.location || 'Chennai'} | Shivani Technologies`;
   const seoDesc = `Apply for ${job.title} vacancy at ${job.company} in ${job.location || 'Chennai, India'}. Salary: ${job.salary || 'Competitive'}. Employment Type: ${job.type || 'Full-time'}. Apply now on Shivani Technologies.`;
@@ -197,8 +169,9 @@ export default function JobDetails({ onLoginClick }) {
       <Seo
         title={seoTitle}
         description={seoDesc}
-        path={`/jobs/${job.id}`}
-        jsonLd={jobPostingSchema}
+        keywords={`${job.title}, ${job.company}, jobs in ${job.location || 'Chennai'}, Shivani Technologies, ${Array.isArray(job.tags) ? job.tags.join(', ') : 'IT jobs'}`}
+        path={canonicalJobPath}
+        jsonLd={[jobPostingSchema, breadcrumbSchema]}
       />
 
       <div className="max-w-5xl mx-auto">
@@ -217,7 +190,7 @@ export default function JobDetails({ onLoginClick }) {
             <div className="flex items-start sm:items-center gap-3.5 sm:gap-6 min-w-0">
               <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-700 dark:to-slate-600 border border-slate-200 dark:border-slate-600 flex items-center justify-center font-extrabold text-xl sm:text-3xl text-blue-600 dark:text-blue-400 shrink-0 shadow-sm overflow-hidden">
                 {job.employer?.profilePicUrl ? (
-                  <img src={resolveAssetUrl(job.employer.profilePicUrl)} alt={job.company} className="w-full h-full object-cover" />
+                  <img src={resolveAssetUrl(job.employer.profilePicUrl)} alt={`${job.company} company logo`} width="80" height="80" decoding="async" className="w-full h-full object-cover" />
                 ) : (
                   getInitials(job.company) || 'C'
                 )}
@@ -372,7 +345,7 @@ export default function JobDetails({ onLoginClick }) {
           {/* Right Sidebar */}
           <div className="space-y-6">
             <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">About {job.company}</h3>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">About {job.company}</h2>
               <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
                 {job.employer?.companyDescription || `${job.company} is a verified hiring partner on Shivani Technologies.`}
               </p>
@@ -386,15 +359,15 @@ export default function JobDetails({ onLoginClick }) {
 
             {relatedJobs.length > 0 && (
               <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">Similar Opportunities</h3>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">Similar Opportunities</h2>
                 <div className="space-y-3">
                   {relatedJobs.map((rj) => (
                     <Link
                       key={rj.id}
-                      to={`/jobs/${rj.id}`}
+                      to={getJobPath(rj)}
                       className="block p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border border-slate-100 dark:border-slate-700/60 hover:border-slate-200 dark:hover:border-slate-600"
                     >
-                      <h4 className="font-semibold text-slate-800 dark:text-slate-100 text-sm line-clamp-1">{rj.title}</h4>
+                      <p className="font-semibold text-slate-800 dark:text-slate-100 text-sm line-clamp-1">{rj.title}</p>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 capitalize">{rj.company} • {rj.location}</p>
                     </Link>
                   ))}

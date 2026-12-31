@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { MapPin, Phone, Mail, Download } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
+import { trackEvent } from '../utils/analytics';
 
 const LinkedinIcon = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -25,7 +26,7 @@ const Footer = () => {
         {/* Column 1: Brand & About */}
         <div className="col-span-2 lg:col-span-1 space-y-4">
           <Link to="/" className="flex items-center gap-3">
-            <img src="/logo.png" alt="Shivani Technologies Logo" className="h-10 w-auto rounded-full" />
+            <img src="/logo.webp" alt="Shivani Technologies Logo" width="40" height="40" loading="lazy" decoding="async" className="h-10 w-10 rounded-full" />
             <span className="text-lg sm:text-[1.3rem] font-black text-white tracking-tight">SHIVANI TECHNOLOGIES</span>
           </Link>
           <p className="text-sm leading-relaxed text-slate-400">
@@ -45,6 +46,7 @@ const Footer = () => {
               <a
                 href="/shivani-app.apk"
                 download="ShivaniTech.apk"
+                onClick={() => trackEvent('download_app', { source: 'footer' })}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -66,14 +68,15 @@ const Footer = () => {
           </ul>
         </div>
 
-        {/* Column 3: Support */}
+        {/* Column 3: Career Categories & Support */}
         <div>
-          <h4 className="text-white font-bold mb-2 sm:mb-3 tracking-wider text-xs sm:text-sm uppercase">Support</h4>
+          <h4 className="text-white font-bold mb-2 sm:mb-3 tracking-wider text-xs sm:text-sm uppercase">Explore &amp; Support</h4>
           <ul className="space-y-0.5 sm:space-y-1 text-sm text-slate-400">
-            <li><Link to="/contact" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Help Center</Link></li>
+            <li><Link to="/jobs/chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">IT Jobs in Chennai</Link></li>
+            <li><Link to="/jobs/fresher" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Fresher Tech Jobs</Link></li>
+            <li><Link to="/jobs/java-developer" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Java Developer Roles</Link></li>
             <li><Link to="/test" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Skill Assessments</Link></li>
-            <li><Link to="/contact?subject=Privacy+%26+Terms" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Terms &amp; Privacy</Link></li>
-            <li><Link to="/contact?subject=Trust+%26+Safety" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Trust &amp; Safety</Link></li>
+            <li><Link to="/contact" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Help &amp; Contact</Link></li>
           </ul>
         </div>
 

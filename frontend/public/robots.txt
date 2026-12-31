@@ -6,11 +6,12 @@ Allow: /companies
 Allow: /services
 Allow: /financial
 Allow: /contact
+Allow: /test
 Disallow: /admin-dashboard
 Disallow: /employer-dashboard
 Disallow: /seeker-dashboard
 Disallow: /mobile-auth
+Disallow: /reset-password
 Disallow: /api/
 
 Sitemap: https://shivanitech.in/sitemap.xml
-Sitemap: https://www.shivanitech.in/sitemap.xml

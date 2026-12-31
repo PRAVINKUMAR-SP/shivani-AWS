@@ -6,13 +6,22 @@ import { useNavigate } from 'react-router-dom';
 import Seo from '../components/Seo';
 import { CompanyGridSkeleton } from '../components/PageLoader';
 import { subscribeLiveSync } from '../utils/liveSync';
+import { buildBreadcrumbSchema } from '../utils/seoSchemas';
 
 const CompanyCard = ({ company, onClick }) => (
   <div onClick={onClick} className="card p-5 sm:p-6 flex flex-col cursor-pointer bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 active:scale-[0.99]">
     <div className="flex items-start justify-between mb-4">
       <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center font-bold text-xl sm:text-2xl text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 border border-slate-100 dark:border-slate-700 overflow-hidden shadow-sm flex-shrink-0">
         {company.profilePicUrl ? (
-          <img src={resolveAssetUrl(company.profilePicUrl)} alt="Logo" className="w-full h-full object-cover" />
+          <img
+            src={resolveAssetUrl(company.profilePicUrl)}
+            alt={`${company.companyName || company.name || 'Hiring partner'} company logo`}
+            width="64"
+            height="64"
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover"
+          />
         ) : (
           getInitials(company.companyName || company.name || 'C')
         )}
@@ -73,9 +82,13 @@ const CompaniesPage = () => {
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] pt-6 sm:pt-12 pb-16 sm:pb-20 px-4 min-h-[calc(100vh-80px)] transition-colors duration-300">
       <Seo
-        title="Top Hiring Companies & Employers in India | Shivani Technologies"
-        description="Explore verified companies, startup culture, and top corporate employers hiring talent on Shivani Technologies Job Portal."
+        title="Top Hiring Companies &amp; Employers in India | Shivani Technologies"
+        description="Explore verified IT companies, startups, and corporate employers actively hiring tech talent on Shivani Technologies Job Portal."
         path="/companies"
+        jsonLd={buildBreadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Hiring Companies', path: '/companies' },
+        ])}
       />
       <div className="max-w-7xl mx-auto">
         <div className="text-center space-y-2.5 sm:space-y-4 mb-6 sm:mb-12">

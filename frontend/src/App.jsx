@@ -4,7 +4,6 @@ import { ToastContainer, toast, Zoom } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import AuthModals from './components/AuthModals';
 import { PageSuspenseFallback } from './components/PageLoader';
 import LandingPage from './pages/LandingPage';
 import JobsPage from './pages/JobsPage';
@@ -13,7 +12,9 @@ import { PushNotifications } from '@capacitor/push-notifications';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Download } from 'lucide-react';
+import { trackPageView } from './utils/analytics';
 
+const AuthModals = lazy(() => import('./components/AuthModals'));
 const JobSeekerDashboard = lazy(() => import('./pages/JobSeekerDashboard'));
 const EmployerDashboard = lazy(() => import('./pages/EmployerDashboard'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
@@ -26,13 +27,15 @@ const ContactPage = lazy(() => import('./pages/ContactPage'));
 const TestPage = lazy(() => import('./pages/TestPage'));
 const MobileAuth = lazy(() => import('./pages/MobileAuth'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
+function ScrollAndTrack() {
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [pathname]);
+    trackPageView(`${pathname}${search}`);
+  }, [pathname, search]);
 
   return null;
 }
@@ -87,6 +90,7 @@ function AnimatedRoutes({ onOpenAuth }) {
           <Route path="/test" element={<TestPage onLoginClick={onOpenAuth} />} />
           <Route path="/mobile-auth" element={<MobileAuth />} />
           <Route path="/reset-password" element={<ResetPasswordPage onLoginClick={onOpenAuth} />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </div>
@@ -207,7 +211,7 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <ScrollToTop />
+        <ScrollAndTrack />
         <NativeBackHandler />
         <ToastContainer 
           position="top-right"
@@ -230,10 +234,14 @@ function App() {
           <AnimatedRoutes onOpenAuth={() => setIsAuthModalOpen(true)} />
           <Footer />
 
-          <AuthModals 
-            isOpen={isAuthModalOpen} 
-            onClose={() => setIsAuthModalOpen(false)} 
-          />
+          {isAuthModalOpen && (
+            <Suspense fallback={null}>
+              <AuthModals 
+                isOpen={isAuthModalOpen} 
+                onClose={() => setIsAuthModalOpen(false)} 
+              />
+            </Suspense>
+          )}
         </div>
       </Router>
     </AuthProvider>

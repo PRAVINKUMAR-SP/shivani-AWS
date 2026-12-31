@@ -34,6 +34,27 @@ export const formatSalaryDisplay = (salary) => {
   return raw;
 };
 
+export const toJobSlug = (title, location) => {
+  const raw = `${title || ''}-${location || 'india'}`;
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+};
+
+export const getJobPath = (jobOrId, title, location) => {
+  if (jobOrId && typeof jobOrId === 'object') {
+    const id = jobOrId.id;
+    const slug = toJobSlug(jobOrId.title, jobOrId.location);
+    return slug ? `/jobs/${id}-${slug}` : `/jobs/${id}`;
+  }
+  const slug = toJobSlug(title, location);
+  return slug ? `/jobs/${jobOrId}-${slug}` : `/jobs/${jobOrId}`;
+};
+
 export const formatPostedDate = (postedAt, fallbackTime) => {
   if (fallbackTime) return fallbackTime;
   if (!postedAt) return 'Recently';

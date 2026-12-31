@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Briefcase, Clock, Bookmark as BookmarkIcon, Check } from 'lucide-react';
-import { getInitials, resolveAssetUrl, formatSalaryDisplay, formatPostedDate } from '../utils/helpers';
+import { getInitials, resolveAssetUrl, formatSalaryDisplay, formatPostedDate, getJobPath } from '../utils/helpers';
 
 const STATUS_BADGE_MAP = {
   'PENDING': 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200/70 dark:border-amber-800/50',
@@ -34,6 +34,7 @@ const JobCard = ({
   const visibleTags = Array.isArray(tags) ? tags.filter(Boolean).slice(0, 3) : [];
   const extraTagCount = Array.isArray(tags) ? Math.max(0, tags.filter(Boolean).length - 3) : 0;
   const trimmedDesc = description && String(description).trim();
+  const jobUrl = getJobPath({ id, title, location });
 
   return (
     <article className="bg-white dark:bg-slate-800/95 border border-slate-200/90 dark:border-slate-700/85 rounded-2xl p-5 flex flex-col h-full shadow-[0_1px_3px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-6px_rgba(15,23,42,0.1)] dark:hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-slate-600 transition-all duration-200">
@@ -42,14 +43,14 @@ const JobCard = ({
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
           <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 dark:bg-slate-700/80 border border-slate-200/80 dark:border-slate-600/80 text-slate-700 dark:text-slate-100 flex items-center justify-center font-bold text-base sm:text-lg uppercase overflow-hidden shrink-0">
             {companyLogo ? (
-              <img src={resolveAssetUrl(companyLogo)} alt={company || 'Company Logo'} className="w-full h-full object-cover" />
+              <img src={resolveAssetUrl(companyLogo)} alt={`${company || 'Employer'} company logo`} width="48" height="48" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
               getInitials(company) || 'C'
             )}
           </div>
           <div className="min-w-0 flex-1">
             <Link
-              to={`/jobs/${id}`}
+              to={jobUrl}
               className="block py-0.5 -my-0.5 group focus:outline-none"
             >
               <h3 className="font-bold text-slate-900 dark:text-white text-base sm:text-[17px] leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
@@ -158,7 +159,7 @@ const JobCard = ({
           )
         ) : (
           <Link
-            to={`/jobs/${id}`}
+            to={jobUrl}
             className="btn-primary w-full py-2.5 px-5 min-h-[42px] text-xs sm:text-sm shadow-sm"
           >
             Apply Now

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { DollarSign, PieChart, CreditCard, TrendingUp, ShieldCheck, Activity } from 'lucide-react';
 import Seo from '../components/Seo';
+import { buildBreadcrumbSchema } from '../utils/seoSchemas';
 
 const FinanceFeature = ({ title, description, icon: Icon }) => (
   <div className="flex gap-4">
@@ -21,9 +22,13 @@ const FinancialPage = () => {
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] min-h-[calc(100vh-80px)] transition-colors duration-300">
       <Seo
-        title="Financial & Payroll Solutions | Shivani Technologies"
-        description="Automated payroll, benefits administration, and financial tools by Shivani Technologies."
+        title="Financial &amp; Payroll Solutions | Shivani Technologies"
+        description="Automated payroll, benefits administration, and enterprise financial reporting tools by Shivani Technologies."
         path="/financial"
+        jsonLd={buildBreadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Financial Solutions', path: '/financial' },
+        ])}
       />
       <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-10 sm:py-16 px-4">
         <div className="max-w-4xl mx-auto text-center space-y-3 sm:space-y-5">

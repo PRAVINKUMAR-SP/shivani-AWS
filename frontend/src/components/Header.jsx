@@ -8,6 +8,7 @@ import { Capacitor } from '@capacitor/core';
 import { toast } from 'react-toastify';
 import { getInitials } from '../utils/helpers';
 import { subscribeLiveSync } from '../utils/liveSync';
+import { trackEvent } from '../utils/analytics';
 
 const Header = ({ onLoginClick }) => {
   const { user, logout } = useAuth();
@@ -181,7 +182,7 @@ const Header = ({ onLoginClick }) => {
       >
         <div className="flex justify-between items-center mb-5 pb-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <Link to="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 min-w-0">
-            <img src="/logo.png" alt="Shivani Technologies" className="w-8 h-8 rounded-full shrink-0" />
+            <img src="/logo.webp" alt="Shivani Technologies" width="32" height="32" decoding="async" className="w-8 h-8 rounded-full shrink-0" />
             <span className="font-extrabold text-base text-blue-700 dark:text-blue-400 uppercase tracking-tight truncate">Shivani Tech</span>
           </Link>
           <button
@@ -263,6 +264,7 @@ const Header = ({ onLoginClick }) => {
               href="/shivani-app.apk"
               download="ShivaniTech.apk"
               onClick={() => {
+                trackEvent('download_app', { source: 'mobile_drawer' });
                 toast.info('Downloading latest Shivani Tech Android App...');
                 setMobileMenuOpen(false);
               }}
@@ -328,7 +330,7 @@ const Header = ({ onLoginClick }) => {
             </div>
 
             <Link to="/" className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
-              <img src="/logo.png" alt="Shivani Technologies Logo" className="h-9 lg:h-10 w-auto rounded-full shrink-0 shadow-sm" />
+              <img src="/logo.webp" alt="Shivani Technologies Logo" width="40" height="40" decoding="async" className="h-9 lg:h-10 w-9 lg:w-10 rounded-full shrink-0 shadow-sm" />
               <span className="text-[15px] font-extrabold text-blue-700 dark:text-blue-400 uppercase tracking-tight sm:hidden truncate">Shivani Tech</span>
               <span className="text-lg sm:text-xl font-bold text-blue-700 dark:text-blue-400 uppercase tracking-tight hidden sm:block transition-colors whitespace-nowrap">Shivani Technologies</span>
             </Link>
@@ -358,7 +360,10 @@ const Header = ({ onLoginClick }) => {
               <a
                 href="/shivani-app.apk"
                 download="ShivaniTech.apk"
-                onClick={() => toast.info('Downloading latest Shivani Tech Android App...')}
+                onClick={() => {
+                  trackEvent('download_app', { source: 'header' });
+                  toast.info('Downloading latest Shivani Tech Android App...');
+                }}
                 className="hidden xl:inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shadow-sm"
                 title="Download Latest Android APK"
               >

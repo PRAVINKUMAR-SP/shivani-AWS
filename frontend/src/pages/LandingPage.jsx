@@ -12,6 +12,28 @@ import { Capacitor } from '@capacitor/core';
 import Seo from '../components/Seo';
 import JobCard from '../components/JobCard';
 import { subscribeLiveSync } from '../utils/liveSync';
+import { trackEvent } from '../utils/analytics';
+import {
+  buildFaqSchema,
+  buildOrganizationSchema,
+  buildSoftwareAppSchema,
+  buildWebsiteSchema,
+} from '../utils/seoSchemas';
+
+const HOME_FAQS = [
+  {
+    question: 'Is registration on Shivani Technologies free for job seekers?',
+    answer: 'Yes. Job seekers can create a profile, upload a resume, complete skill assessments, apply directly to verified openings, and track application stages completely free on shivanitech.in and the Android app.',
+  },
+  {
+    question: 'What roles and IT services does Shivani Technologies support?',
+    answer: 'We list verified Software Developer, Java Developer, React Developer, Full Stack, Data Science, Internship, Remote, and Fresher IT roles in Chennai and across India, alongside website, mobile app, and SEO engineering services.',
+  },
+  {
+    question: 'How do Skill Assessments and Application Tracking work?',
+    answer: 'Candidates take timed 20-question technical assessments to highlight verified skills, and track live recruiter milestones including Resume Viewed, Contact Viewed, and Shortlisted status.',
+  },
+];
 
 const TRENDING_SEARCHES = [
   { label: 'React Developer', to: '/jobs?q=React' },
@@ -131,6 +153,7 @@ const LandingPage = ({ onLoginClick }) => {
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     if (locationQuery.trim()) params.set('location', locationQuery.trim());
     const qs = params.toString();
+    trackEvent('search_jobs', { query: searchQuery.trim(), location: locationQuery.trim() });
     toast.info(qs ? 'Showing matching job openings' : 'Showing all verified openings');
     navigate(qs ? `/jobs?${qs}` : '/jobs');
   };
@@ -141,24 +164,31 @@ const LandingPage = ({ onLoginClick }) => {
   };
 
   const categories = [
-    { icon: Home, label: 'Remote', to: '/jobs?location=Remote' },
-    { icon: Building2, label: 'MNC', to: '/jobs?q=MNC' },
-    { icon: BarChart2, label: 'Data Science', to: '/jobs?q=Data' },
-    { icon: Award, label: 'Internship', to: '/jobs?q=Intern' },
-    { icon: User, label: 'HR', to: '/jobs?q=HR' },
-    { icon: Settings, label: 'Engineering', to: '/jobs?q=Engineer' },
-    { icon: Search, label: 'Analytics', to: '/jobs?q=Analytics' },
+    { icon: Home, label: 'Remote', to: '/jobs/category/remote' },
+    { icon: Building2, label: 'MNC', to: '/jobs/category/mnc' },
+    { icon: BarChart2, label: 'Data Science', to: '/jobs/category/data-science' },
+    { icon: Award, label: 'Internship', to: '/jobs/category/internship' },
+    { icon: User, label: 'HR', to: '/jobs/category/hr' },
+    { icon: Settings, label: 'Engineering', to: '/jobs/category/engineering' },
+    { icon: Search, label: 'Analytics', to: '/jobs/category/analytics' },
     { icon: GraduationCap, label: 'Fresher', to: '/jobs/fresher' },
     { icon: Monitor, label: 'Software & IT', to: '/jobs/software-developer' },
-    { icon: CheckCircle, label: 'Project Mgmt', to: '/jobs?q=Project' },
+    { icon: CheckCircle, label: 'Project Mgmt', to: '/jobs/category/project-mgmt' },
   ];
 
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] flex flex-col transition-colors duration-300">
       <Seo
-        title="Shivani Technologies | Leading Job Portal & Career Platform"
-        description="Connect with top employers and find high-growth careers in IT, Software Engineering, Data Science, and Management on Shivani Technologies Job Portal."
+        title="Shivani Technologies | IT Jobs in Chennai, Fresher Roles &amp; Hiring Platform"
+        description="Find verified IT, Java, React, and fresher jobs in Chennai &amp; India. Take technical skill assessments, track applications live, or hire top tech talent."
+        keywords="Shivani Technologies, shivanitech, IT jobs Chennai, fresher IT jobs, Java developer jobs, software engineer jobs India, hiring portal, career platform"
         path="/"
+        jsonLd={[
+          buildOrganizationSchema(),
+          buildWebsiteSchema(),
+          buildSoftwareAppSchema(),
+          buildFaqSchema(HOME_FAQS),
+        ]}
       />
 
       {/* Hero Section */}
@@ -238,7 +268,10 @@ const LandingPage = ({ onLoginClick }) => {
               <a
                 href="/shivani-app.apk"
                 download="ShivaniTech.apk"
-                onClick={() => toast.info('Downloading latest Shivani Tech Android App...')}
+                onClick={() => {
+                  trackEvent('download_app', { source: 'landing_hero' });
+                  toast.info('Downloading latest Shivani Tech Android App...');
+                }}
                 className="inline-flex items-center justify-center bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold py-3.5 px-6 min-h-[46px] rounded-xl transition-colors w-full sm:w-auto text-sm sm:text-base"
               >
                 Get App
@@ -439,15 +472,15 @@ const LandingPage = ({ onLoginClick }) => {
 
             <div className="pt-1 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
               <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
-                <h4 className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">10K+</h4>
+                <p className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">10K+</p>
                 <p className="text-slate-500 dark:text-slate-400 mt-0.5 text-xs font-medium">Career Opportunities</p>
               </div>
               <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
-                <h4 className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">95%</h4>
+                <p className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">95%</p>
                 <p className="text-slate-500 dark:text-slate-400 mt-0.5 text-xs font-medium">Employer Satisfaction</p>
               </div>
               <div className="col-span-2 sm:col-span-1 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
-                <h4 className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">6 Tracks</h4>
+                <p className="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">6 Tracks</p>
                 <p className="text-slate-500 dark:text-slate-400 mt-0.5 text-xs font-medium">Skill Assessments</p>
               </div>
             </div>
@@ -466,12 +499,44 @@ const LandingPage = ({ onLoginClick }) => {
             <div className="relative">
               <div className="absolute inset-0 bg-blue-600 rounded-3xl sm:rounded-[2rem] transform translate-x-2 translate-y-2 sm:translate-x-4 sm:translate-y-4 opacity-20"></div>
               <img
-                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
-                alt="Shivani Technologies Team"
+                src="/team-collaboration.webp"
+                alt="Software engineers and recruiters collaborating at Shivani Technologies Chennai"
+                width="800"
+                height="450"
                 loading="lazy"
+                decoding="async"
                 className="rounded-3xl sm:rounded-[2rem] w-full h-56 sm:h-80 md:h-[380px] object-cover relative z-10 shadow-2xl"
               />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Frequently Asked Questions (Matches FAQPage JSON-LD) */}
+      <section className="py-10 sm:py-16 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 px-4 transition-colors duration-300">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm sm:text-base mt-2">
+              Quick answers for job seekers, freshers, and employers on Shivani Technologies.
+            </p>
+          </div>
+          <div className="space-y-4">
+            {HOME_FAQS.map((item) => (
+              <div
+                key={item.question}
+                className="p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60"
+              >
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2">
+                  {item.question}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {item.answer}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -63,6 +63,7 @@ export default function ResetPasswordPage({ onLoginClick }) {
         title="Reset Password | Shivani Technologies"
         description="Reset your Shivani Technologies account password securely."
         path="/reset-password"
+        noindex={true}
       />
       <div className="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-3xl shadow-xl max-w-md w-full p-6 sm:p-8 space-y-5">
         {done ? (

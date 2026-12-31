@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Home, Users, Briefcase, FileText, MessageSquare, Settings, CheckCircle, Shield, Trash2, Download, Activity, Mail, Menu, Database } from 'lucide-react';
 import CustomDropdown from '../components/CustomDropdown';
 import DashboardSidebar from '../components/DashboardSidebar';
+import Seo from '../components/Seo';
 import { DashboardSkeleton } from '../components/PageLoader';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -595,6 +596,12 @@ const AdminDashboard = () => {
 
   return (
     <div className="flex min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-[#0f172a] transition-colors duration-300 pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0">
+      <Seo
+        title="Admin Dashboard | Shivani Technologies"
+        description="Platform administration console for Shivani Technologies."
+        path="/admin"
+        noindex={true}
+      />
       <DashboardSidebar
         isOpen={isSidebarOpen}
         onClose={closeSidebar}

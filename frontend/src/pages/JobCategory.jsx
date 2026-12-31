@@ -8,39 +8,104 @@ import { JobGridSkeleton } from '../components/PageLoader';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
 import { subscribeLiveSync } from '../utils/liveSync';
+import { buildBreadcrumbSchema, buildJobListSchema } from '../utils/seoSchemas';
 
 const CATEGORY_CONFIG = {
   'chennai': {
-    title: 'IT & Software Jobs in Chennai | Shivani Technologies',
+    title: 'IT &amp; Software Jobs in Chennai | Shivani Technologies',
     heading: 'IT & Software Developer Jobs in Chennai',
-    description: 'Explore the latest IT jobs, fresher vacancies, and tech career opportunities in Chennai on Shivani Technologies Job Portal.',
+    description: 'Explore verified IT jobs, fresher vacancies, and software engineering roles in Chennai on Shivani Technologies Job Portal.',
     filterKey: 'location',
     filterValue: 'chennai',
-    introText: 'Find top software development, engineering, and tech roles with verified companies across Chennai, Tamil Nadu.'
+    introText: 'Find verified software development, engineering, and IT careers across Chennai, Tamil Nadu.'
   },
   'fresher': {
-    title: 'IT Jobs for Freshers in Chennai & India | Shivani Technologies',
+    title: 'IT Jobs for Freshers in Chennai &amp; India | Shivani Technologies',
     heading: 'Top IT Jobs for Freshers & Entry-Level Graduates',
-    description: 'Kickstart your career with the best entry-level and fresher IT jobs in software development, QA, testing, and support on Shivani Technologies.',
+    description: 'Kickstart your career with entry-level and fresher IT jobs in software development, QA, testing, and support on Shivani Technologies.',
     filterKey: 'tag',
     filterValue: 'fresher',
-    introText: 'Browse entry-level tech opportunities designed for recent graduates and freshers looking for their first breakthrough.'
+    introText: 'Browse entry-level tech openings designed for recent graduates and freshers looking for their first break.'
   },
   'software-developer': {
     title: 'Software Developer Jobs in India | Shivani Technologies',
     heading: 'Software Developer & Engineering Careers',
-    description: 'Find verified Software Developer job openings in frontend, backend, full stack, and mobile app development on Shivani Technologies.',
+    description: 'Find verified Software Developer vacancies in frontend, backend, full stack, and mobile app development on Shivani Technologies.',
     filterKey: 'title',
     filterValue: 'developer',
-    introText: 'High-growth opportunities for software developers with leading product companies and IT service providers.'
+    introText: 'High-growth opportunities for software developers across leading product companies and IT enterprises.'
   },
   'java-developer': {
-    title: 'Java Developer Jobs in Chennai & India | Shivani Technologies',
+    title: 'Java Developer Jobs in Chennai &amp; India | Shivani Technologies',
     heading: 'Java Developer & Spring Boot Vacancies',
-    description: 'Explore Java Developer, Spring Boot, and Full Stack Java vacancies in Chennai and India on Shivani Technologies Job Portal.',
+    description: 'Explore Core Java, Spring Boot, Microservices, and Full Stack Java vacancies across Chennai and India on Shivani Technologies.',
     filterKey: 'title',
     filterValue: 'java',
-    introText: 'Exciting openings for Core Java, Spring Boot, and microservices developers across top IT enterprises.'
+    introText: 'Verified openings for Core Java, Spring Boot, and enterprise backend engineers.'
+  },
+  'remote': {
+    title: 'Remote IT &amp; Work-From-Home Tech Jobs | Shivani Technologies',
+    heading: 'Remote Software & Tech Job Openings',
+    description: 'Apply to verified remote software developer, support, and engineering jobs across India on Shivani Technologies.',
+    filterKey: 'location',
+    filterValue: 'remote',
+    introText: 'Work-from-home and remote-friendly roles with flexible engineering teams across India.'
+  },
+  'mnc': {
+    title: 'MNC IT &amp; Enterprise Careers in India | Shivani Technologies',
+    heading: 'MNC & Global Enterprise Hiring Openings',
+    description: 'Browse verified multinational company (MNC) IT, software, and analyst positions on Shivani Technologies.',
+    filterKey: 'title',
+    filterValue: 'mnc',
+    introText: 'Connect with established enterprise recruiters and multinational IT employers.'
+  },
+  'data-science': {
+    title: 'Data Science &amp; AI Engineer Jobs in India | Shivani Technologies',
+    heading: 'Data Science, AI & Machine Learning Roles',
+    description: 'Explore Data Scientist, Python ML, and Data Analyst openings across Chennai and India on Shivani Technologies.',
+    filterKey: 'title',
+    filterValue: 'data',
+    introText: 'Roles in machine learning, Python analytics, SQL data pipelines, and business intelligence.'
+  },
+  'internship': {
+    title: 'IT &amp; Software Internships for Students | Shivani Technologies',
+    heading: 'Paid Tech Internships & Training Roles',
+    description: 'Find verified IT, Web Development, and Software Engineering internships on Shivani Technologies.',
+    filterKey: 'title',
+    filterValue: 'intern',
+    introText: 'Hands-on software, frontend, and backend internship opportunities for college students and graduates.'
+  },
+  'hr': {
+    title: 'HR &amp; Talent Acquisition Jobs in Chennai | Shivani Technologies',
+    heading: 'Human Resources & Recruitment Openings',
+    description: 'Apply to verified HR Executive, Technical Recruiter, and Talent Operations jobs on Shivani Technologies.',
+    filterKey: 'title',
+    filterValue: 'hr',
+    introText: 'Join growing people-operations, hiring, and HR management teams.'
+  },
+  'engineering': {
+    title: 'Engineering &amp; Technical Roles in India | Shivani Technologies',
+    heading: 'Software & Systems Engineering Jobs',
+    description: 'Explore Backend, DevOps, QA, Cloud, and Systems Engineering openings on Shivani Technologies.',
+    filterKey: 'title',
+    filterValue: 'engineer',
+    introText: 'Opportunities across software engineering, cloud infrastructure, and quality automation.'
+  },
+  'analytics': {
+    title: 'Business &amp; Data Analytics Jobs in India | Shivani Technologies',
+    heading: 'Data & Business Analytics Careers',
+    description: 'Browse Business Analyst, Data Analyst, and Reporting roles across India on Shivani Technologies.',
+    filterKey: 'title',
+    filterValue: 'analy',
+    introText: 'Turn operational and product metrics into growth insights across top employers.'
+  },
+  'project-mgmt': {
+    title: 'IT Project Manager &amp; Scrum Roles | Shivani Technologies',
+    heading: 'Project Management & Delivery Leadership Jobs',
+    description: 'Discover Technical Project Manager, Product Owner, and Scrum Master vacancies on Shivani Technologies.',
+    filterKey: 'title',
+    filterValue: 'project',
+    introText: 'Lead cross-functional software delivery teams and agile engineering roadmaps.'
   }
 };
 
@@ -136,6 +201,14 @@ export default function JobCategory({ onLoginClick }) {
         title={config.title}
         description={config.description}
         path={pathname}
+        jsonLd={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Jobs', path: '/jobs' },
+            { name: config.heading, path: pathname },
+          ]),
+          buildJobListSchema(jobs, config.heading, pathname),
+        ]}
       />
 
       <div className="max-w-6xl mx-auto">

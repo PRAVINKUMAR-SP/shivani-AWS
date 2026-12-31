@@ -8,6 +8,8 @@ import { JobGridSkeleton } from '../components/PageLoader';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
 import { subscribeLiveSync } from '../utils/liveSync';
+import { trackEvent } from '../utils/analytics';
+import { buildBreadcrumbSchema, buildJobListSchema } from '../utils/seoSchemas';
 
 const JobsPage = ({ onLoginClick }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -99,6 +101,7 @@ const JobsPage = ({ onLoginClick }) => {
     try {
       await axios.post(`/api/applications/${jobId}`);
       setAppliedJobStatuses(prev => ({ ...prev, [jobId]: 'PENDING' }));
+      trackEvent('apply_job', { job_id: String(jobId), source: 'jobs_list' });
       toast.success('Application submitted successfully!');
     } catch (err) {
       const msg = typeof err?.response?.data === 'string'
@@ -145,9 +148,17 @@ const JobsPage = ({ onLoginClick }) => {
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] pt-6 sm:pt-12 pb-16 sm:pb-20 px-4 min-h-[calc(100vh-80px)] transition-colors duration-300">
       <Seo
-        title="Latest IT & Tech Jobs in Chennai & India | Shivani Technologies"
-        description="Browse all verified active job vacancies, fresher opportunities, and software engineering roles on Shivani Technologies Job Portal."
+        title="Latest IT &amp; Tech Jobs in Chennai &amp; India | Shivani Technologies"
+        description="Browse active Java Developer, React Developer, Full Stack, Remote, and Fresher IT job vacancies on Shivani Technologies Job Portal."
+        keywords="IT jobs Chennai, software developer jobs India, Java developer vacancy, React jobs, fresher hiring, remote tech jobs, Shivani Technologies"
         path="/jobs"
+        jsonLd={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Explore Jobs', path: '/jobs' },
+          ]),
+          buildJobListSchema(filteredJobs, 'Active Jobs on Shivani Technologies', '/jobs'),
+        ]}
       />
       <div className="max-w-7xl mx-auto">
         <div className="text-center space-y-2.5 sm:space-y-4 mb-6 sm:mb-10">

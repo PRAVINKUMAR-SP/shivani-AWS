@@ -2,6 +2,7 @@ import React from 'react';
 import { Users, Award, BookOpen, FileText, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
+import { buildBreadcrumbSchema, buildOrganizationSchema } from '../utils/seoSchemas';
 
 const ServiceCard = ({ title, description, icon: Icon, colorClass, price, actionText, linkTo }) => (
   <div className="bg-white dark:bg-slate-800 p-5 sm:p-8 flex flex-col items-start text-left border border-slate-200/80 dark:border-slate-700 rounded-2xl shadow-[0_4px_16px_rgb(0,0,0,0.04)] hover:shadow-[0_10px_28px_rgb(0,0,0,0.08)] sm:hover:-translate-y-1 transition-[transform,box-shadow,border-color] duration-200 ease-out">
@@ -75,9 +76,16 @@ const ServicesPage = () => {
   return (
     <div className="min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-[#0f172a] pt-6 sm:pt-14 pb-16 sm:pb-24 px-4 transition-colors duration-300">
       <Seo
-        title="Professional Career & IT Services | Shivani Technologies"
-        description="Explore resume building, interview preparation, skill certifications, and IT consulting services on Shivani Technologies."
+        title="IT Solutions, Resume Building &amp; Career Services | Shivani Technologies"
+        description="Explore custom website development, mobile apps, SEO optimization, technical interview coaching, and career mentoring on Shivani Technologies."
         path="/services"
+        jsonLd={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Services', path: '/services' },
+          ]),
+          buildOrganizationSchema(),
+        ]}
       />
       <div className="max-w-[1200px] mx-auto">
         <div className="text-center max-w-3xl mx-auto space-y-2.5 sm:space-y-4 mb-8 sm:mb-14">

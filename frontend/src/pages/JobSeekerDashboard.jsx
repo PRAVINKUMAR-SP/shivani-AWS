@@ -5,6 +5,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import CustomDropdown from '../components/CustomDropdown';
 import DashboardSidebar from '../components/DashboardSidebar';
+import Seo from '../components/Seo';
 import JobCard from '../components/JobCard';
 import { DashboardSkeleton } from '../components/PageLoader';
 import { toast } from 'react-toastify';
@@ -779,6 +780,12 @@ const JobSeekerDashboard = () => {
 
   return (
     <div className="flex min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-[#0f172a] transition-colors duration-300 pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0">
+      <Seo
+        title="Job Seeker Dashboard | Shivani Technologies"
+        description="Manage your profile, saved jobs, applications, and skill assessments on Shivani Technologies."
+        path="/seeker"
+        noindex={true}
+      />
       <DashboardSidebar
         isOpen={isSidebarOpen}
         onClose={closeSidebar}

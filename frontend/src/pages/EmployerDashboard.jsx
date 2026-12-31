@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import CustomDropdown from '../components/CustomDropdown';
 import DashboardSidebar from '../components/DashboardSidebar';
+import Seo from '../components/Seo';
 import PhoneInputWithCountry from '../components/PhoneInputWithCountry';
 import { DashboardSkeleton } from '../components/PageLoader';
 import { toast } from 'react-toastify';
@@ -265,6 +266,12 @@ const EmployerDashboard = () => {
 
   return (
     <div className="flex min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-[#0f172a] transition-colors duration-300 pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0">
+      <Seo
+        title="Employer Dashboard | Shivani Technologies"
+        description="Manage job postings, review applicants, and hire candidates on Shivani Technologies."
+        path="/employer"
+        noindex={true}
+      />
       <DashboardSidebar
         isOpen={isSidebarOpen}
         onClose={closeSidebar}

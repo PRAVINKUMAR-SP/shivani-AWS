@@ -39,6 +39,14 @@ public class SitemapService {
         addUrl(xml, BASE_URL + "/jobs/fresher", today, "weekly", "0.8");
         addUrl(xml, BASE_URL + "/jobs/software-developer", today, "weekly", "0.8");
         addUrl(xml, BASE_URL + "/jobs/java-developer", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/jobs/category/remote", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/jobs/category/mnc", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/jobs/category/data-science", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/jobs/category/internship", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/jobs/category/hr", today, "weekly", "0.7");
+        addUrl(xml, BASE_URL + "/jobs/category/engineering", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/jobs/category/analytics", today, "weekly", "0.7");
+        addUrl(xml, BASE_URL + "/jobs/category/project-mgmt", today, "weekly", "0.7");
 
         // Dynamic Job Pages from Database
         List<Job> jobs = jobRepository.findAll();

@@ -86,19 +86,19 @@ const SplashScreen = ({ onFinish }) => {
             <div className="absolute inset-0 rounded-full glow-ring border border-indigo-500/30"></div>
             {/* Inner logo container */}
             <div className="w-36 h-36 bg-white rounded-full flex items-center justify-center overflow-hidden border-2 border-white shadow-2xl relative z-10">
-              <img src="/logo.png" alt="Shivani Technologies Logo" className="w-full h-full object-cover" />
+              <img src="/logo.webp" alt="Shivani Technologies Logo" width="144" height="144" className="w-full h-full object-cover" />
             </div>
           </div>
         </div>
         
         {/* Welcome Text */}
         <div className="text-center mt-4">
-          <h1 className="text-xl md:text-3xl font-light text-slate-300 mb-2 tracking-[0.2em] uppercase">
+          <p className="text-xl md:text-3xl font-light text-slate-300 mb-2 tracking-[0.2em] uppercase">
             Welcome to
-          </h1>
-          <h2 className="text-4xl md:text-6xl font-black text-transparent bg-clip-text text-gradient tracking-tight mt-2 pb-2 drop-shadow-sm">
+          </p>
+          <p className="text-4xl md:text-6xl font-black text-transparent bg-clip-text text-gradient tracking-tight mt-2 pb-2 drop-shadow-sm">
             Shivani Technologies
-          </h2>
+          </p>
         </div>
         
         {/* High-tech Loading indicator */}

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
+import Seo from '../components/Seo';
 
 const MobileAuth = () => {
   const [searchParams] = useSearchParams();
@@ -71,8 +72,9 @@ const MobileAuth = () => {
 
   return (
     <div className="min-h-[calc(100dvh-80px)] bg-slate-50 dark:bg-[#0f172a] flex items-center justify-center p-4 transition-colors duration-300">
+      <Seo title="Mobile Sign In | Shivani Technologies" path="/mobile-auth" noindex={true} />
       <div className="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-3xl shadow-xl max-w-md w-full p-6 sm:p-8 text-center space-y-6">
-        <img src="/logo.png" alt="Shivani Technologies" className="w-16 h-16 rounded-full mx-auto shadow-sm" />
+        <img src="/logo.webp" alt="Shivani Technologies" width="64" height="64" decoding="async" className="w-16 h-16 rounded-full mx-auto shadow-sm" />
         <div className="space-y-2">
           <div className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider">
             {role === 'EMPLOYER' ? 'Employer Portal' : 'Job Seeker Portal'}

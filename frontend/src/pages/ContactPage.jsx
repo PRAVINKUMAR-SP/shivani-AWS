@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Seo from '../components/Seo';
+import { trackEvent } from '../utils/analytics';
+import { buildBreadcrumbSchema, buildLocalBusinessContactSchema } from '../utils/seoSchemas';
 
 const ContactInfo = ({ icon: Icon, title, content, href }) => (
   <div className="flex items-start gap-4">
@@ -45,6 +47,7 @@ const ContactPage = () => {
         body: JSON.stringify(formData)
       });
       if (res.ok) {
+        trackEvent('submit_contact', { subject: formData.subject || 'General' });
         toast.success('Message sent successfully!');
         setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
         setStatus('Sent!');
@@ -62,9 +65,16 @@ const ContactPage = () => {
   return (
     <div className="bg-[#f8fafc] dark:bg-[#0f172a] py-8 sm:py-16 px-4 flex justify-center items-center transition-colors duration-300 min-h-[calc(100vh-80px)]">
       <Seo
-        title="Contact Us | Shivani Technologies"
-        description="Get in touch with Shivani Technologies for hiring partnerships, IT services, and career support."
+        title="Contact Shivani Technologies Chennai | Hiring &amp; Support"
+        description="Contact Shivani Technologies in Villivakkam, Chennai (+91 97907 04999) for IT services, employer hiring partnerships, and job seeker support."
         path="/contact"
+        jsonLd={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Contact Us', path: '/contact' },
+          ]),
+          buildLocalBusinessContactSchema(),
+        ]}
       />
       <div className="max-w-6xl w-full grid lg:grid-cols-2 gap-8 sm:gap-14 items-start">
         {/* Left Column */}
