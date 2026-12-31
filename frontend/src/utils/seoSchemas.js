@@ -96,13 +96,55 @@ export function buildJobListSchema(jobs, name, path) {
   };
 }
 
+export function parseBaseSalarySchema(salaryText) {
+  if (!salaryText || typeof salaryText !== 'string') return null;
+  const cleaned = salaryText.replace(/,/g, '').trim();
+  const matches = cleaned.match(/\d+(?:\.\d+)?/g);
+  if (!matches || matches.length === 0) return null;
+
+  const numbers = matches.map(Number).filter((n) => Number.isFinite(n) && n > 0);
+  if (numbers.length === 0) return null;
+
+  const lower = cleaned.toLowerCase();
+  let multiplier = 1;
+  if (/(lpa|lac|lakh)/.test(lower)) {
+    multiplier = 100000;
+  } else if (/\d+\s*k\b/.test(lower)) {
+    multiplier = 1000;
+  }
+
+  let unitText = 'YEAR';
+  if (/(month|\/mo|\bpm\b)/.test(lower)) {
+    unitText = 'MONTH';
+  } else if (/(hour|\/hr)/.test(lower)) {
+    unitText = 'HOUR';
+  }
+
+  const valueObj = {
+    '@type': 'QuantitativeValue',
+    unitText,
+  };
+  if (numbers.length >= 2 && numbers[1] > numbers[0]) {
+    valueObj.minValue = Math.round(numbers[0] * multiplier);
+    valueObj.maxValue = Math.round(numbers[1] * multiplier);
+  } else {
+    valueObj.value = Math.round(numbers[0] * multiplier);
+  }
+
+  return {
+    '@type': 'MonetaryAmount',
+    currency: 'INR',
+    value: valueObj,
+  };
+}
+
 export function buildJobPostingSchema(job) {
   const datePostedStr = job?.postedAt
     ? String(job.postedAt).substring(0, 10)
     : new Date().toISOString().substring(0, 10);
-  const validThroughDate = new Date(
-    new Date(datePostedStr).getTime() + 45 * 24 * 60 * 60 * 1000
-  ).toISOString();
+  const validThroughDate = job?.expiresAt
+    ? `${String(job.expiresAt).substring(0, 10)}T23:59:59+05:30`
+    : new Date(new Date(datePostedStr).getTime() + 45 * 24 * 60 * 60 * 1000).toISOString();
 
   const typeStr = String(job?.type || '').toUpperCase();
   const employmentType = typeStr.includes('PART')
@@ -113,12 +155,28 @@ export function buildJobPostingSchema(job) {
     ? 'CONTRACTOR'
     : 'FULL_TIME';
 
-  const jobDescHtml = job?.description
-    ? `<p>${job.description}</p>`
-    : `<p>Career opportunity for <strong>${job?.title}</strong> at <strong>${job?.company}</strong> in ${job?.location || 'Chennai, India'}. Skills: ${Array.isArray(job?.tags) && job.tags.length > 0 ? job.tags.join(', ') : 'IT, Software Engineering'}.</p>`;
+  const companyName = job?.company || job?.employer?.companyName || 'Shivani Technologies Partner';
+  const rawPic = job?.employer?.profilePicUrl;
+  const orgLogo = rawPic
+    ? rawPic.startsWith('http')
+      ? rawPic
+      : `${SITE_URL}${rawPic.startsWith('/') ? rawPic : `/${rawPic}`}`
+    : ORG_LOGO;
 
   const locationStr = String(job?.location || 'Chennai');
   const isRemote = /remote/i.test(locationStr);
+  const jobDescHtml = job?.description
+    ? `<p>${job.description}</p>`
+    : `<p>Career opportunity for <strong>${job?.title}</strong> at <strong>${companyName}</strong> in ${locationStr}. Skills: ${Array.isArray(job?.tags) && job.tags.length > 0 ? job.tags.join(', ') : 'IT, Software Engineering'}.</p>`;
+
+  const address = {
+    '@type': 'PostalAddress',
+    addressLocality: locationStr,
+    addressCountry: 'IN',
+  };
+  if (/chennai/i.test(locationStr)) {
+    address.addressRegion = 'Tamil Nadu';
+  }
 
   const schema = {
     '@context': 'https://schema.org',
@@ -136,29 +194,20 @@ export function buildJobPostingSchema(job) {
     directApply: true,
     hiringOrganization: {
       '@type': 'Organization',
-      name: job?.company || 'Shivani Technologies Partner',
+      name: companyName,
       sameAs: SITE_URL,
-      logo: ORG_LOGO,
+      logo: orgLogo,
     },
     jobLocation: {
       '@type': 'Place',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: locationStr,
-        addressRegion: 'Tamil Nadu',
-        addressCountry: 'IN',
-      },
-    },
-    baseSalary: {
-      '@type': 'MonetaryAmount',
-      currency: 'INR',
-      value: {
-        '@type': 'QuantitativeValue',
-        value: job?.salary || 'Competitive',
-        unitText: 'YEAR',
-      },
+      address,
     },
   };
+
+  const baseSalary = parseBaseSalarySchema(job?.salary);
+  if (baseSalary) {
+    schema.baseSalary = baseSalary;
+  }
 
   if (isRemote) {
     schema.jobLocationType = 'TELECOMMUTE';

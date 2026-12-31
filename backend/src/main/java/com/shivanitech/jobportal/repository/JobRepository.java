@@ -5,6 +5,7 @@ import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Projections;
 import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.model.Sorts;
+import com.mongodb.client.model.Updates;
 import com.shivanitech.jobportal.model.Job;
 import com.shivanitech.jobportal.model.User;
 import com.shivanitech.jobportal.service.MongoDatabaseService;
@@ -40,6 +41,12 @@ public class JobRepository {
         if (job.getPostedAt() == null) {
             job.setPostedAt(LocalDateTime.now());
         }
+        if (job.getExpiresAt() == null) {
+            job.setExpiresAt(job.getPostedAt().plusDays(45));
+        }
+        if (job.getActive() == null) {
+            job.setActive(Boolean.TRUE);
+        }
         Document doc = toDocument(job);
         col().replaceOne(Filters.eq("_id", job.getId()), doc, new ReplaceOptions().upsert(true));
         return job;
@@ -59,6 +66,32 @@ public class JobRepository {
 
     public List<Job> findAll() {
         return findWithFilter(null);
+    }
+
+    public List<Job> findActiveJobs() {
+        return findAll().stream()
+                .filter(Job::publishedActive)
+                .collect(Collectors.toList());
+    }
+
+    public int deactivateExpiredJobs() {
+        if (!mongoService.isConfigured()) {
+            return 0;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        int updatedCount = 0;
+        for (Document doc : col().find()) {
+            Boolean isActive = MongoCodec.toBoolean(doc, "active", Boolean.TRUE);
+            LocalDateTime expiresAt = MongoCodec.toLocalDateTime(doc, "expiresAt");
+            if (!Boolean.FALSE.equals(isActive) && expiresAt != null && !expiresAt.isAfter(now)) {
+                Long id = MongoCodec.toLong(doc, "_id");
+                if (id != null) {
+                    col().updateOne(Filters.eq("_id", id), Updates.set("active", false));
+                    updatedCount++;
+                }
+            }
+        }
+        return updatedCount;
     }
 
     public Map<Long, Job> findMapByIds(Collection<Long> ids) {
@@ -145,6 +178,8 @@ public class JobRepository {
             j.setDescription(doc.getString("description"));
             j.setTags(MongoCodec.toStringList(doc, "tags"));
             j.setPostedAt(MongoCodec.toLocalDateTime(doc, "postedAt"));
+            j.setExpiresAt(MongoCodec.toLocalDateTime(doc, "expiresAt"));
+            j.setActive(MongoCodec.toBoolean(doc, "active", Boolean.TRUE));
             Long empId = MongoCodec.toLong(doc, "employerId");
             if (empId != null) {
                 j.setEmployer(employers.get(empId));
@@ -169,6 +204,8 @@ public class JobRepository {
                 .append("employerId", emp != null ? emp.getId() : null)
                 .append("employerEmail", emp != null ? emp.getEmail() : null)
                 .append("employerName", emp != null ? emp.getName() : null)
-                .append("postedAt", MongoCodec.formatDateTime(j.getPostedAt()));
+                .append("postedAt", MongoCodec.formatDateTime(j.getPostedAt()))
+                .append("expiresAt", MongoCodec.formatDateTime(j.getExpiresAt()))
+                .append("active", j.getActive() != null ? j.getActive() : Boolean.TRUE);
     }
 }

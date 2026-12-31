@@ -194,6 +194,9 @@ public class AdminController {
             map.put("title", job.getTitle());
             map.put("company", job.getCompany());
             map.put("postedAt", job.getPostedAt());
+            map.put("expiresAt", job.getExpiresAt());
+            map.put("active", job.getActive());
+            map.put("expired", !job.publishedActive());
 
             String employerName = "Unknown";
             if (job.getEmployer() != null && job.getEmployer().getName() != null && !job.getEmployer().getName().isBlank()) {

@@ -70,11 +70,13 @@ const Footer = () => {
 
         {/* Column 3: Career Categories & Support */}
         <div>
-          <h4 className="text-white font-bold mb-2 sm:mb-3 tracking-wider text-xs sm:text-sm uppercase">Explore &amp; Support</h4>
+          <h4 className="text-white font-bold mb-2 sm:mb-3 tracking-wider text-xs sm:text-sm uppercase">Chennai &amp; Careers</h4>
           <ul className="space-y-0.5 sm:space-y-1 text-sm text-slate-400">
-            <li><Link to="/jobs/chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">IT Jobs in Chennai</Link></li>
-            <li><Link to="/jobs/fresher" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Fresher Tech Jobs</Link></li>
-            <li><Link to="/jobs/java-developer" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Java Developer Roles</Link></li>
+            <li><Link to="/jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Jobs in Chennai</Link></li>
+            <li><Link to="/it-jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">IT Jobs in Chennai</Link></li>
+            <li><Link to="/fresher-jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Freshers Jobs in Chennai</Link></li>
+            <li><Link to="/react-developer-jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">React Developer Chennai</Link></li>
+            <li><Link to="/java-developer-jobs-in-chennai" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Java Developer Chennai</Link></li>
             <li><Link to="/test" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Skill Assessments</Link></li>
             <li><Link to="/contact" className="hover:text-white transition-colors inline-flex items-center min-h-[38px] py-1.5">Help &amp; Contact</Link></li>
           </ul>

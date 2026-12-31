@@ -64,7 +64,7 @@ public class PublicController {
         }
 
         // Also surface verified hiring companies that currently have active jobs
-        for (Job job : jobRepository.findAll()) {
+        for (Job job : jobRepository.findActiveJobs()) {
             String companyName = job.getCompany() != null ? job.getCompany().trim() : "";
             if (companyName.isEmpty()) continue;
             String key = companyName.toLowerCase(Locale.ROOT);

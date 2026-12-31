@@ -1,130 +1,51 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft } from 'lucide-react';
+import {
+  ArrowLeft, MapPin, Briefcase, IndianRupee, GraduationCap,
+  CheckCircle2, Sparkles, Award, FileCheck2, ArrowRight
+} from 'lucide-react';
 import Seo from '../components/Seo';
 import JobCard from '../components/JobCard';
 import { JobGridSkeleton } from '../components/PageLoader';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
 import { subscribeLiveSync } from '../utils/liveSync';
-import { buildBreadcrumbSchema, buildJobListSchema } from '../utils/seoSchemas';
+import { buildBreadcrumbSchema, buildFaqSchema, buildJobListSchema } from '../utils/seoSchemas';
+import {
+  CHENNAI_SEO_PAGES,
+  ADDITIONAL_CATEGORY_PAGES,
+  matchesSeoCategory,
+} from '../data/seoLandingPages';
 
-const CATEGORY_CONFIG = {
-  'chennai': {
-    title: 'IT &amp; Software Jobs in Chennai | Shivani Technologies',
-    heading: 'IT & Software Developer Jobs in Chennai',
-    description: 'Explore verified IT jobs, fresher vacancies, and software engineering roles in Chennai on Shivani Technologies Job Portal.',
-    filterKey: 'location',
-    filterValue: 'chennai',
-    introText: 'Find verified software development, engineering, and IT careers across Chennai, Tamil Nadu.'
-  },
-  'fresher': {
-    title: 'IT Jobs for Freshers in Chennai &amp; India | Shivani Technologies',
-    heading: 'Top IT Jobs for Freshers & Entry-Level Graduates',
-    description: 'Kickstart your career with entry-level and fresher IT jobs in software development, QA, testing, and support on Shivani Technologies.',
-    filterKey: 'tag',
-    filterValue: 'fresher',
-    introText: 'Browse entry-level tech openings designed for recent graduates and freshers looking for their first break.'
-  },
-  'software-developer': {
-    title: 'Software Developer Jobs in India | Shivani Technologies',
-    heading: 'Software Developer & Engineering Careers',
-    description: 'Find verified Software Developer vacancies in frontend, backend, full stack, and mobile app development on Shivani Technologies.',
-    filterKey: 'title',
-    filterValue: 'developer',
-    introText: 'High-growth opportunities for software developers across leading product companies and IT enterprises.'
-  },
-  'java-developer': {
-    title: 'Java Developer Jobs in Chennai &amp; India | Shivani Technologies',
-    heading: 'Java Developer & Spring Boot Vacancies',
-    description: 'Explore Core Java, Spring Boot, Microservices, and Full Stack Java vacancies across Chennai and India on Shivani Technologies.',
-    filterKey: 'title',
-    filterValue: 'java',
-    introText: 'Verified openings for Core Java, Spring Boot, and enterprise backend engineers.'
-  },
-  'remote': {
-    title: 'Remote IT &amp; Work-From-Home Tech Jobs | Shivani Technologies',
-    heading: 'Remote Software & Tech Job Openings',
-    description: 'Apply to verified remote software developer, support, and engineering jobs across India on Shivani Technologies.',
-    filterKey: 'location',
-    filterValue: 'remote',
-    introText: 'Work-from-home and remote-friendly roles with flexible engineering teams across India.'
-  },
-  'mnc': {
-    title: 'MNC IT &amp; Enterprise Careers in India | Shivani Technologies',
-    heading: 'MNC & Global Enterprise Hiring Openings',
-    description: 'Browse verified multinational company (MNC) IT, software, and analyst positions on Shivani Technologies.',
-    filterKey: 'title',
-    filterValue: 'mnc',
-    introText: 'Connect with established enterprise recruiters and multinational IT employers.'
-  },
-  'data-science': {
-    title: 'Data Science &amp; AI Engineer Jobs in India | Shivani Technologies',
-    heading: 'Data Science, AI & Machine Learning Roles',
-    description: 'Explore Data Scientist, Python ML, and Data Analyst openings across Chennai and India on Shivani Technologies.',
-    filterKey: 'title',
-    filterValue: 'data',
-    introText: 'Roles in machine learning, Python analytics, SQL data pipelines, and business intelligence.'
-  },
-  'internship': {
-    title: 'IT &amp; Software Internships for Students | Shivani Technologies',
-    heading: 'Paid Tech Internships & Training Roles',
-    description: 'Find verified IT, Web Development, and Software Engineering internships on Shivani Technologies.',
-    filterKey: 'title',
-    filterValue: 'intern',
-    introText: 'Hands-on software, frontend, and backend internship opportunities for college students and graduates.'
-  },
-  'hr': {
-    title: 'HR &amp; Talent Acquisition Jobs in Chennai | Shivani Technologies',
-    heading: 'Human Resources & Recruitment Openings',
-    description: 'Apply to verified HR Executive, Technical Recruiter, and Talent Operations jobs on Shivani Technologies.',
-    filterKey: 'title',
-    filterValue: 'hr',
-    introText: 'Join growing people-operations, hiring, and HR management teams.'
-  },
-  'engineering': {
-    title: 'Engineering &amp; Technical Roles in India | Shivani Technologies',
-    heading: 'Software & Systems Engineering Jobs',
-    description: 'Explore Backend, DevOps, QA, Cloud, and Systems Engineering openings on Shivani Technologies.',
-    filterKey: 'title',
-    filterValue: 'engineer',
-    introText: 'Opportunities across software engineering, cloud infrastructure, and quality automation.'
-  },
-  'analytics': {
-    title: 'Business &amp; Data Analytics Jobs in India | Shivani Technologies',
-    heading: 'Data & Business Analytics Careers',
-    description: 'Browse Business Analyst, Data Analyst, and Reporting roles across India on Shivani Technologies.',
-    filterKey: 'title',
-    filterValue: 'analy',
-    introText: 'Turn operational and product metrics into growth insights across top employers.'
-  },
-  'project-mgmt': {
-    title: 'IT Project Manager &amp; Scrum Roles | Shivani Technologies',
-    heading: 'Project Management & Delivery Leadership Jobs',
-    description: 'Discover Technical Project Manager, Product Owner, and Scrum Master vacancies on Shivani Technologies.',
-    filterKey: 'title',
-    filterValue: 'project',
-    introText: 'Lead cross-functional software delivery teams and agile engineering roadmaps.'
-  }
-};
-
-export default function JobCategory({ onLoginClick }) {
+export default function JobCategory({ onLoginClick, presetSlug }) {
   const { category } = useParams();
   const { pathname } = useLocation();
-  const slug = (category || pathname.replace(/^\/jobs\/(?:category\/)?/, '').replace(/\/$/, '') || 'all').toLowerCase();
-  const displayCategory = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-  const { user } = useAuth();
-  const config = CATEGORY_CONFIG[slug] || {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+  const rawSlug = (
+    presetSlug ||
+    category ||
+    normalizedPath.replace(/^\/jobs\/(?:category\/)?/, '').replace(/^\//, '') ||
+    'jobs-in-chennai'
+  ).toLowerCase();
+
+  const displayCategory = rawSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const chennaiConfig = CHENNAI_SEO_PAGES[rawSlug];
+  const extraConfig = ADDITIONAL_CATEGORY_PAGES[rawSlug];
+
+  const config = chennaiConfig || extraConfig || {
+    slug: rawSlug,
     title: `${displayCategory} Jobs | Shivani Technologies`,
     heading: `${displayCategory} Jobs`,
-    description: `Discover top ${displayCategory} vacancies and career opportunities on Shivani Technologies.`,
-    filterKey: 'title',
-    filterValue: displayCategory,
-    introText: `Browse matching job openings for ${displayCategory}.`
+    description: `Discover verified ${displayCategory} vacancies and career opportunities on Shivani Technologies.`,
+    introText: `Browse verified job openings matching ${displayCategory}.`,
   };
 
-  const [jobs, setJobs] = useState([]);
+  const canonicalPath = config.slug ? `/${config.slug.replace(/^\//, '')}` : normalizedPath;
+  const { user } = useAuth();
+
+  const [matchedJobs, setMatchedJobs] = useState([]);
+  const [recentFallbackJobs, setRecentFallbackJobs] = useState([]);
   const [appliedJobStatuses, setAppliedJobStatuses] = useState({});
   const [loading, setLoading] = useState(true);
 
@@ -137,26 +58,15 @@ export default function JobCategory({ onLoginClick }) {
           axios.get('/api/jobs'),
           isSeeker ? axios.get('/api/applications/seeker').catch(() => ({ data: [] })) : Promise.resolve({ data: [] })
         ]);
-        const allJobs = jobsRes.data || [];
+        const allJobs = Array.isArray(jobsRes.data) ? jobsRes.data : [];
+        const filtered = allJobs.filter((job) => matchesSeoCategory(job, rawSlug));
 
-        const filtered = allJobs.filter(job => {
-          const val = config.filterValue.toLowerCase();
-          if (config.filterKey === 'location') {
-            return job.location?.toLowerCase().includes(val);
-          }
-          if (config.filterKey === 'tag') {
-            return job.tags?.some(t => t.toLowerCase().includes(val)) ||
-              job.title?.toLowerCase().includes(val);
-          }
-          return job.title?.toLowerCase().includes(val) ||
-            job.tags?.some(t => t.toLowerCase().includes(val));
-        });
-
-        setJobs(filtered.length > 0 ? filtered : allJobs.slice(0, 6));
+        setMatchedJobs(filtered);
+        setRecentFallbackJobs(filtered.length === 0 ? allJobs.slice(0, 6) : []);
 
         if (isSeeker) {
           const map = {};
-          (appsRes.data || []).forEach(app => {
+          (appsRes.data || []).forEach((app) => {
             if (app.job?.id) map[app.job.id] = app.status || 'PENDING';
           });
           setAppliedJobStatuses(map);
@@ -171,7 +81,7 @@ export default function JobCategory({ onLoginClick }) {
     };
     syncCategoryData(false);
     return subscribeLiveSync(() => syncCategoryData(true), { intervalMs: 25000, minGapMs: 1200 });
-  }, [user, slug, config.filterKey, config.filterValue]);
+  }, [user, rawSlug]);
 
   const handleApply = async (jobId) => {
     if (!user) {
@@ -185,7 +95,7 @@ export default function JobCategory({ onLoginClick }) {
     }
     try {
       await axios.post(`/api/applications/${jobId}`);
-      setAppliedJobStatuses(prev => ({ ...prev, [jobId]: 'PENDING' }));
+      setAppliedJobStatuses((prev) => ({ ...prev, [jobId]: 'PENDING' }));
       toast.success('Application submitted successfully!');
     } catch (err) {
       const msg = typeof err?.response?.data === 'string'
@@ -195,59 +105,243 @@ export default function JobCategory({ onLoginClick }) {
     }
   };
 
+  const schemas = [
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Jobs', path: '/jobs' },
+      { name: config.heading, path: canonicalPath },
+    ]),
+    buildJobListSchema(matchedJobs, config.heading, canonicalPath),
+  ];
+  if (chennaiConfig?.faqs?.length) {
+    schemas.push(buildFaqSchema(chennaiConfig.faqs));
+  }
+
+  const siblingChennaiPages = Object.values(CHENNAI_SEO_PAGES).filter((p) => p.slug !== rawSlug);
+
   return (
     <div className="bg-slate-50 dark:bg-[#0f172a] min-h-[calc(100vh-80px)] py-8 sm:py-10 pb-16 px-4 transition-colors duration-300">
       <Seo
         title={config.title}
         description={config.description}
-        path={pathname}
-        jsonLd={[
-          buildBreadcrumbSchema([
-            { name: 'Home', path: '/' },
-            { name: 'Jobs', path: '/jobs' },
-            { name: config.heading, path: pathname },
-          ]),
-          buildJobListSchema(jobs, config.heading, pathname),
-        ]}
+        keywords={config.keywords}
+        path={canonicalPath}
+        jsonLd={schemas}
       />
 
       <div className="max-w-6xl mx-auto">
-        <Link to="/jobs" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 px-3 py-2 -ml-3 min-h-[40px] rounded-xl hover:bg-white dark:hover:bg-slate-800/70 mb-4 sm:mb-6 transition-colors">
-          <ArrowLeft className="w-4 h-4" /> Back to all jobs
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <Link to="/" className="hover:text-blue-600 transition-colors">Home</Link>
+            <span>/</span>
+            <Link to="/jobs" className="hover:text-blue-600 transition-colors">Jobs</Link>
+            <span>/</span>
+            <span className="text-slate-800 dark:text-slate-200 font-medium truncate max-w-[220px]">
+              {chennaiConfig?.shortLabel || config.heading}
+            </span>
+          </nav>
 
-        {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto space-y-2.5 sm:space-y-3 mb-8 sm:mb-12">
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {config.heading}
-          </h1>
-          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-lg">
-            {config.introText}
-          </p>
+          <Link to="/jobs" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            <ArrowLeft className="w-3.5 h-3.5" /> View all openings
+          </Link>
         </div>
 
-        {/* Jobs List */}
-        {loading ? (
-          <JobGridSkeleton count={6} />
-        ) : jobs.length === 0 ? (
-          <div className="text-center py-16 px-4 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
-            <p className="text-slate-500 dark:text-slate-400 mb-4">No matching vacancies found for this category right now.</p>
-            <Link to="/jobs" className="btn-primary py-2.5 px-6 text-sm font-semibold inline-flex">
-              Explore All Jobs
+        {/* Hero Section */}
+        <section className="text-center max-w-4xl mx-auto space-y-3 sm:space-y-4 mb-8 sm:mb-10">
+          {chennaiConfig?.priorityLabel && (
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 border border-blue-200/70 dark:border-blue-800/50 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              {chennaiConfig.priorityLabel}
+            </span>
+          )}
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+            {config.heading}
+          </h1>
+          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-lg max-w-3xl mx-auto leading-relaxed">
+            {config.introText}
+          </p>
+          {chennaiConfig && (
+            <div className="flex flex-wrap justify-center gap-2 pt-2">
+              {chennaiConfig.chennaiHubs.map((hub) => (
+                <span
+                  key={hub}
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                >
+                  <MapPin className="w-3 h-3 text-blue-500" /> {hub}
+                </span>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Latest Verified Jobs Section */}
+        <section className="mb-10 sm:mb-12">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+              Latest Verified Openings ({matchedJobs.length})
+            </h2>
+            <Link to="/test" className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
+              Take Skill Assessment <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
-            {jobs.map((job) => (
-              <JobCard
-                key={job.id}
-                {...job}
-                logo={job.employer?.profilePicUrl}
-                applied={Object.prototype.hasOwnProperty.call(appliedJobStatuses, job.id)}
-                appStatus={appliedJobStatuses[job.id]}
-                onApply={handleApply}
-              />
-            ))}
+
+          {loading ? (
+            <JobGridSkeleton count={6} />
+          ) : matchedJobs.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+              {matchedJobs.map((job) => (
+                <JobCard
+                  key={job.id}
+                  {...job}
+                  logo={job.employer?.profilePicUrl}
+                  applied={Object.prototype.hasOwnProperty.call(appliedJobStatuses, job.id)}
+                  appStatus={appliedJobStatuses[job.id]}
+                  onApply={handleApply}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="text-center py-10 px-4 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
+                <p className="text-slate-600 dark:text-slate-300 font-medium mb-4">
+                  No active openings currently match this exact role filter. Employers update listings daily, or you can browse all active openings below.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Link to="/jobs" className="btn-primary py-2.5 px-6 text-sm font-semibold inline-flex">
+                    Explore All Verified Jobs
+                  </Link>
+                  <Link to="/jobs-in-chennai" className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400">
+                    All Jobs in Chennai
+                  </Link>
+                </div>
+              </div>
+
+              {recentFallbackJobs.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
+                    Other Active Openings on Shivani Technologies
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+                    {recentFallbackJobs.map((job) => (
+                      <JobCard
+                        key={job.id}
+                        {...job}
+                        logo={job.employer?.profilePicUrl}
+                        applied={Object.prototype.hasOwnProperty.call(appliedJobStatuses, job.id)}
+                        appStatus={appliedJobStatuses[job.id]}
+                        onApply={handleApply}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Rich SEO Details: Salary, Eligibility, Why Apply */}
+        {chennaiConfig && (
+          <div className="space-y-8 sm:space-y-10">
+            <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 sm:p-8 shadow-sm">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-5">
+                Salary Benchmarks, Experience &amp; Eligibility
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1.5">
+                    <IndianRupee className="w-4 h-4" /> Typical Salary Range
+                  </div>
+                  <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">{chennaiConfig.salaryRange}</p>
+                </div>
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1.5">
+                    <Briefcase className="w-4 h-4" /> Experience Fit
+                  </div>
+                  <p className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100">{chennaiConfig.experienceLevels}</p>
+                </div>
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-1.5">
+                    <GraduationCap className="w-4 h-4" /> Eligibility Overview
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{chennaiConfig.eligibility}</p>
+                </div>
+              </div>
+              <div className="space-y-2.5">
+                {chennaiConfig.highlights.map((point) => (
+                  <div key={point} className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                    <span>{point}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Simple 3-Step Application Process */}
+            <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 sm:p-8 shadow-sm">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-5">
+                Easy Application Process
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                  <FileCheck2 className="w-6 h-6 text-blue-600 dark:text-blue-400 mb-2" />
+                  <h3 className="font-bold text-slate-900 dark:text-white mb-1">1. Build Free Profile</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                    Register as a job seeker in under two minutes and upload your updated PDF resume.
+                  </p>
+                </div>
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                  <Award className="w-6 h-6 text-indigo-600 dark:text-indigo-400 mb-2" />
+                  <h3 className="font-bold text-slate-900 dark:text-white mb-1">2. Verify Domain Skills</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                    Complete a 20-question test on Java, React, Python, or Frontend to boost visibility.
+                  </p>
+                </div>
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                  <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 mb-2" />
+                  <h3 className="font-bold text-slate-900 dark:text-white mb-1">3. Apply &amp; Track Stages</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                    Apply directly and track Resume Viewed, Contact Viewed, and Shortlisted updates live.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* FAQs matching FAQPage JSON-LD */}
+            <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 sm:p-8 shadow-sm">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-5">
+                Frequently Asked Questions
+              </h2>
+              <div className="space-y-4">
+                {chennaiConfig.faqs.map((item) => (
+                  <div key={item.question} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                    <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base mb-1.5">
+                      {item.question}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {item.answer}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Cross-links between Chennai SEO Landing Pages */}
+            <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 sm:p-8 shadow-sm">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-4">
+                Related Career Pages in Chennai
+              </h2>
+              <div className="flex flex-wrap gap-2.5">
+                {siblingChennaiPages.map((page) => (
+                  <Link
+                    key={page.slug}
+                    to={`/${page.slug}`}
+                    className="px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                  >
+                    {page.shortLabel}
+                  </Link>
+                ))}
+              </div>
+            </section>
           </div>
         )}
       </div>

@@ -5,8 +5,8 @@ import com.shivanitech.jobportal.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.format.DateTimeFormatter;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -27,38 +27,42 @@ public class SitemapService {
 
         // Core Pages
         addUrl(xml, BASE_URL + "/", today, "daily", "1.0");
-        addUrl(xml, BASE_URL + "/jobs", today, "daily", "0.9");
+        addUrl(xml, BASE_URL + "/jobs", today, "daily", "0.95");
         addUrl(xml, BASE_URL + "/companies", today, "weekly", "0.8");
         addUrl(xml, BASE_URL + "/services", today, "weekly", "0.8");
         addUrl(xml, BASE_URL + "/financial", today, "weekly", "0.8");
         addUrl(xml, BASE_URL + "/contact", today, "monthly", "0.7");
         addUrl(xml, BASE_URL + "/test", today, "monthly", "0.6");
 
-        // Keyword Landing Pages
-        addUrl(xml, BASE_URL + "/jobs/chennai", today, "weekly", "0.8");
-        addUrl(xml, BASE_URL + "/jobs/fresher", today, "weekly", "0.8");
-        addUrl(xml, BASE_URL + "/jobs/software-developer", today, "weekly", "0.8");
-        addUrl(xml, BASE_URL + "/jobs/java-developer", today, "weekly", "0.8");
-        addUrl(xml, BASE_URL + "/jobs/category/remote", today, "weekly", "0.8");
-        addUrl(xml, BASE_URL + "/jobs/category/mnc", today, "weekly", "0.8");
-        addUrl(xml, BASE_URL + "/jobs/category/data-science", today, "weekly", "0.8");
-        addUrl(xml, BASE_URL + "/jobs/category/internship", today, "weekly", "0.8");
+        // Dedicated Chennai Keyword Landing Pages
+        addUrl(xml, BASE_URL + "/jobs-in-chennai", today, "daily", "0.95");
+        addUrl(xml, BASE_URL + "/it-jobs-in-chennai", today, "daily", "0.9");
+        addUrl(xml, BASE_URL + "/fresher-jobs-in-chennai", today, "daily", "0.9");
+        addUrl(xml, BASE_URL + "/software-developer-jobs-in-chennai", today, "daily", "0.9");
+        addUrl(xml, BASE_URL + "/react-developer-jobs-in-chennai", today, "daily", "0.85");
+        addUrl(xml, BASE_URL + "/java-developer-jobs-in-chennai", today, "daily", "0.85");
+        addUrl(xml, BASE_URL + "/work-from-home-jobs-in-chennai", today, "daily", "0.85");
+
+        // Additional Category Pages
+        addUrl(xml, BASE_URL + "/jobs/category/mnc", today, "weekly", "0.75");
+        addUrl(xml, BASE_URL + "/jobs/category/data-science", today, "weekly", "0.75");
+        addUrl(xml, BASE_URL + "/jobs/category/internship", today, "weekly", "0.75");
         addUrl(xml, BASE_URL + "/jobs/category/hr", today, "weekly", "0.7");
-        addUrl(xml, BASE_URL + "/jobs/category/engineering", today, "weekly", "0.8");
+        addUrl(xml, BASE_URL + "/jobs/category/engineering", today, "weekly", "0.75");
         addUrl(xml, BASE_URL + "/jobs/category/analytics", today, "weekly", "0.7");
         addUrl(xml, BASE_URL + "/jobs/category/project-mgmt", today, "weekly", "0.7");
 
-        // Dynamic Job Pages from Database
-        List<Job> jobs = jobRepository.findAll();
+        // Active, Non-Expired Dynamic Job Pages from Database
+        List<Job> jobs = jobRepository.findActiveJobs();
         for (Job job : jobs) {
             if (job.getId() != null) {
-                String lastmod = job.getPostedAt() != null 
-                        ? job.getPostedAt().format(DATE_FORMATTER) 
+                String lastmod = job.getPostedAt() != null
+                        ? job.getPostedAt().format(DATE_FORMATTER)
                         : today;
-                
-                String slug = toSlug(job.getTitle() + "-" + (job.getLocation() != null ? job.getLocation() : "india"));
+
+                String slug = toSlug(job.getTitle() + "-" + (job.getLocation() != null ? job.getLocation() : "chennai"));
                 String jobUrl = BASE_URL + "/jobs/" + job.getId() + (slug.isEmpty() ? "" : "-" + slug);
-                addUrl(xml, jobUrl, lastmod, "weekly", "0.8");
+                addUrl(xml, jobUrl, lastmod, "daily", "0.85");
             }
         }
 
@@ -75,7 +79,7 @@ public class SitemapService {
         xml.append("  </url>\n");
     }
 
-    private String toSlug(String input) {
+    public static String toSlug(String input) {
         if (input == null) return "";
         return input.toLowerCase()
                 .replaceAll("[^a-z0-9\\s-]", "")

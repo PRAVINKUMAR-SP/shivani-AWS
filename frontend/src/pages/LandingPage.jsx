@@ -36,11 +36,12 @@ const HOME_FAQS = [
 ];
 
 const TRENDING_SEARCHES = [
-  { label: 'React Developer', to: '/jobs?q=React' },
-  { label: 'Java Developer', to: '/jobs/java-developer' },
-  { label: 'Fresher Jobs', to: '/jobs/fresher' },
-  { label: 'Chennai Openings', to: '/jobs/chennai' },
-  { label: 'Remote Roles', to: '/jobs?location=Remote' },
+  { label: 'Jobs in Chennai', to: '/jobs-in-chennai' },
+  { label: 'IT Jobs Chennai', to: '/it-jobs-in-chennai' },
+  { label: 'React Developer Chennai', to: '/react-developer-jobs-in-chennai' },
+  { label: 'Java Developer Chennai', to: '/java-developer-jobs-in-chennai' },
+  { label: 'Fresher Jobs Chennai', to: '/fresher-jobs-in-chennai' },
+  { label: 'WFH Chennai', to: '/work-from-home-jobs-in-chennai' },
 ];
 
 const WORKFLOW_STEPS = [
@@ -164,15 +165,15 @@ const LandingPage = ({ onLoginClick }) => {
   };
 
   const categories = [
-    { icon: Home, label: 'Remote', to: '/jobs/category/remote' },
+    { icon: Home, label: 'Remote', to: '/work-from-home-jobs-in-chennai' },
     { icon: Building2, label: 'MNC', to: '/jobs/category/mnc' },
     { icon: BarChart2, label: 'Data Science', to: '/jobs/category/data-science' },
     { icon: Award, label: 'Internship', to: '/jobs/category/internship' },
     { icon: User, label: 'HR', to: '/jobs/category/hr' },
     { icon: Settings, label: 'Engineering', to: '/jobs/category/engineering' },
     { icon: Search, label: 'Analytics', to: '/jobs/category/analytics' },
-    { icon: GraduationCap, label: 'Fresher', to: '/jobs/fresher' },
-    { icon: Monitor, label: 'Software & IT', to: '/jobs/software-developer' },
+    { icon: GraduationCap, label: 'Fresher', to: '/fresher-jobs-in-chennai' },
+    { icon: Monitor, label: 'Software & IT', to: '/software-developer-jobs-in-chennai' },
     { icon: CheckCircle, label: 'Project Mgmt', to: '/jobs/category/project-mgmt' },
   ];
 

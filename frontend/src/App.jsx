@@ -1,5 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ToastContainer, toast, Zoom } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Header from './components/Header';
@@ -76,10 +76,18 @@ function AnimatedRoutes({ onOpenAuth }) {
           <Route path="/employer-dashboard" element={<EmployerDashboard />} />
           <Route path="/admin-dashboard" element={<AdminDashboard />} />
           <Route path="/jobs" element={<JobsPage onLoginClick={onOpenAuth} />} />
-          <Route path="/jobs/chennai" element={<JobCategory onLoginClick={onOpenAuth} />} />
-          <Route path="/jobs/fresher" element={<JobCategory onLoginClick={onOpenAuth} />} />
-          <Route path="/jobs/software-developer" element={<JobCategory onLoginClick={onOpenAuth} />} />
-          <Route path="/jobs/java-developer" element={<JobCategory onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs-in-chennai" element={<JobCategory presetSlug="jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/it-jobs-in-chennai" element={<JobCategory presetSlug="it-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/fresher-jobs-in-chennai" element={<JobCategory presetSlug="fresher-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/software-developer-jobs-in-chennai" element={<JobCategory presetSlug="software-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/react-developer-jobs-in-chennai" element={<JobCategory presetSlug="react-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/java-developer-jobs-in-chennai" element={<JobCategory presetSlug="java-developer-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/work-from-home-jobs-in-chennai" element={<JobCategory presetSlug="work-from-home-jobs-in-chennai" onLoginClick={onOpenAuth} />} />
+          <Route path="/jobs/chennai" element={<Navigate to="/jobs-in-chennai" replace />} />
+          <Route path="/jobs/fresher" element={<Navigate to="/fresher-jobs-in-chennai" replace />} />
+          <Route path="/jobs/software-developer" element={<Navigate to="/software-developer-jobs-in-chennai" replace />} />
+          <Route path="/jobs/java-developer" element={<Navigate to="/java-developer-jobs-in-chennai" replace />} />
+          <Route path="/jobs/category/remote" element={<Navigate to="/work-from-home-jobs-in-chennai" replace />} />
           <Route path="/jobs/category/:category" element={<JobCategory onLoginClick={onOpenAuth} />} />
           <Route path="/jobs/:id" element={<JobDetails onLoginClick={onOpenAuth} />} />
           <Route path="/jobs/:id/:slug" element={<JobDetails onLoginClick={onOpenAuth} />} />

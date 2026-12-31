@@ -21,4 +21,13 @@ public class Job {
     private List<String> tags;
     private User employer;
     private LocalDateTime postedAt = LocalDateTime.now();
+    private LocalDateTime expiresAt;
+    private Boolean active = true;
+
+    public boolean publishedActive() {
+        if (Boolean.FALSE.equals(active)) {
+            return false;
+        }
+        return expiresAt == null || expiresAt.isAfter(LocalDateTime.now());
+    }
 }

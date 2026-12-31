@@ -1,10 +1,19 @@
 package com.shivanitech.jobportal.controller;
 
-import org.springframework.stereotype.Controller;
+import com.shivanitech.jobportal.service.SeoRenderService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@RestController
 public class SpaController {
+
+    @Autowired
+    private SeoRenderService seoRenderService;
 
     @GetMapping(value = {
             "/",
@@ -13,6 +22,13 @@ public class SpaController {
             "/admin-dashboard",
             "/jobs",
             "/jobs/**",
+            "/jobs-in-chennai",
+            "/it-jobs-in-chennai",
+            "/fresher-jobs-in-chennai",
+            "/software-developer-jobs-in-chennai",
+            "/react-developer-jobs-in-chennai",
+            "/java-developer-jobs-in-chennai",
+            "/work-from-home-jobs-in-chennai",
             "/companies",
             "/services",
             "/financial",
@@ -20,8 +36,12 @@ public class SpaController {
             "/test",
             "/mobile-auth",
             "/reset-password"
-    })
-    public String forwardSpaRoutes() {
-        return "forward:/index.html";
+    }, produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> renderSeoRoute(HttpServletRequest request) {
+        SeoRenderService.RenderedPage rendered = seoRenderService.renderRoute(request.getRequestURI());
+        return ResponseEntity.status(rendered.status())
+                .contentType(MediaType.TEXT_HTML)
+                .cacheControl(CacheControl.noCache().mustRevalidate())
+                .body(rendered.html());
     }
 }

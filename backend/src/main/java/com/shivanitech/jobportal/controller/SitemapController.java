@@ -23,7 +23,7 @@ public class SitemapController {
         String xml = sitemapService.generateSitemapXml();
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_XML)
-                .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS).cachePublic())
+                .cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePublic())
                 .body(xml);
     }
 }

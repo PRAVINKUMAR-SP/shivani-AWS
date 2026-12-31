@@ -40,6 +40,9 @@ const StatCard = ({ title, count, icon: Icon, iconColor, bgColor }) => (
   </div>
 );
 
+const getDefaultDeadlineDate = () =>
+  new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString().substring(0, 10);
+
 const EmployerDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, logout } = useAuth();
@@ -53,7 +56,7 @@ const EmployerDashboard = () => {
 
   const [editingJobId, setEditingJobId] = useState(null);
   const [newJob, setNewJob] = useState({
-    title: '', company: user?.companyName || '', location: 'Chennai', salaryAmount: '', salaryType: 'LPA', type: 'Full-time', tags: ''
+    title: '', company: user?.companyName || '', location: 'Chennai', salaryAmount: '', salaryType: 'LPA', type: 'Full-time', tags: '', expiresAt: getDefaultDeadlineDate()
   });
   const [isLoading, setIsLoading] = useState(() => !sessionStorage.getItem('emp_jobs'));
   const [profile, setProfile] = useState({
@@ -114,7 +117,7 @@ const EmployerDashboard = () => {
 
   const openNewJobForm = () => {
     setEditingJobId(null);
-    setNewJob({ title: '', company: user?.companyName || '', location: 'Chennai', salaryAmount: '', salaryType: 'LPA', type: 'Full-time', tags: '' });
+    setNewJob({ title: '', company: user?.companyName || '', location: 'Chennai', salaryAmount: '', salaryType: 'LPA', type: 'Full-time', tags: '', expiresAt: getDefaultDeadlineDate() });
     selectTab('Post a Job');
   };
 
@@ -166,7 +169,9 @@ const EmployerDashboard = () => {
         location: newJob.location,
         salary: `${newJob.salaryAmount} ${newJob.salaryType}`,
         type: newJob.type,
-        tags: newJob.tags ? newJob.tags.split(',').map(tag => tag.trim()) : []
+        tags: newJob.tags ? newJob.tags.split(',').map(tag => tag.trim()) : [],
+        expiresAt: newJob.expiresAt ? `${newJob.expiresAt}T23:59:59` : null,
+        active: true
       };
 
       if (editingJobId) {
@@ -178,7 +183,7 @@ const EmployerDashboard = () => {
       }
 
       setEditingJobId(null);
-      setNewJob({ title: '', company: user?.companyName || '', location: 'Chennai', salaryAmount: '', salaryType: 'LPA', type: 'Full-time', tags: '' });
+      setNewJob({ title: '', company: user?.companyName || '', location: 'Chennai', salaryAmount: '', salaryType: 'LPA', type: 'Full-time', tags: '', expiresAt: getDefaultDeadlineDate() });
       fetchJobs();
       fetchStats();
       selectTab('My Listings');
@@ -199,7 +204,8 @@ const EmployerDashboard = () => {
       salaryAmount: amount,
       salaryType: type,
       type: job.type,
-      tags: job.tags ? job.tags.join(', ') : ''
+      tags: job.tags ? job.tags.join(', ') : '',
+      expiresAt: job.expiresAt ? String(job.expiresAt).substring(0, 10) : getDefaultDeadlineDate()
     });
     setEditingJobId(job.id);
     selectTab('Post a Job');
@@ -439,6 +445,16 @@ const EmployerDashboard = () => {
                     <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tags (comma separated)</label>
                     <input type="text" value={newJob.tags} onChange={e => setNewJob({ ...newJob, tags: e.target.value })} className="input-field" placeholder="React, Java, Full Stack" />
                   </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Application Deadline (Expiry Date)</label>
+                    <input
+                      type="date"
+                      value={newJob.expiresAt || ''}
+                      min={new Date().toISOString().substring(0, 10)}
+                      onChange={e => setNewJob({ ...newJob, expiresAt: e.target.value })}
+                      className="input-field"
+                    />
+                  </div>
                   <div className="md:col-span-2 pt-2">
                     <button type="submit" className="btn-primary px-8 w-full sm:w-auto">
                       {editingJobId ? 'Update Job' : 'Publish Job'}
@@ -457,12 +473,21 @@ const EmployerDashboard = () => {
                   {jobs.map(job => {
                     const appCount = applications.filter(app => app.job?.id === job.id).length;
                     const visibleTags = Array.isArray(job.tags) ? job.tags.filter(Boolean).slice(0, 3) : [];
+                    const isExpired = job.active === false || (job.expiresAt && new Date(job.expiresAt) < new Date());
                     return (
                       <div key={job.id} className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between hover:bg-slate-50/70 dark:hover:bg-slate-800/60 transition-all gap-4">
                         <div className="min-w-0 flex-1 space-y-2.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">{job.title}</h3>
                             <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-600">{job.type || 'Full-time'}</span>
+                            <span className={`px-2.5 py-0.5 rounded-md text-xs font-semibold border ${isExpired ? 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200/70 dark:border-red-800/50' : 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/50'}`}>
+                              {isExpired ? 'Expired' : 'Active'}
+                            </span>
+                            {job.expiresAt && (
+                              <span className="text-xs text-slate-400">
+                                Closes {String(job.expiresAt).substring(0, 10)}
+                              </span>
+                            )}
                           </div>
                           <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-4 gap-y-2">
                             <span className="flex items-center gap-1.5 capitalize"><MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {job.location}</span>

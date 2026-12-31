@@ -152,7 +152,10 @@ export default function JobDetails({ onLoginClick }) {
     );
   }
 
-  const datePostedStr = job.postedAt ? job.postedAt.substring(0, 10) : new Date().toISOString().substring(0, 10);
+  const datePostedStr = job.postedAt ? String(job.postedAt).substring(0, 10) : new Date().toISOString().substring(0, 10);
+  const expiresAtStr = job.expiresAt
+    ? String(job.expiresAt).substring(0, 10)
+    : new Date(new Date(datePostedStr).getTime() + 45 * 24 * 60 * 60 * 1000).toISOString().substring(0, 10);
   const canonicalJobPath = getJobPath(job);
   const jobPostingSchema = buildJobPostingSchema(job);
   const breadcrumbSchema = buildBreadcrumbSchema([
@@ -288,9 +291,9 @@ export default function JobDetails({ onLoginClick }) {
 
             <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-100 dark:border-slate-700">
               <span className="text-xs text-slate-400 font-medium mb-1 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-orange-500" /> Posted Date
+                <Calendar className="w-3.5 h-3.5 text-orange-500" /> Apply Before
               </span>
-              <span className="font-semibold text-slate-800 dark:text-slate-100 block truncate">{datePostedStr}</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-100 block truncate">{expiresAtStr}</span>
             </div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 
 const SITE_URL = 'https://shivanitech.in';
@@ -23,6 +23,14 @@ export default function Seo({
     : jsonLd
       ? [jsonLd]
       : [];
+
+  // Remove initial server-injected SSR SEO head nodes once React manages <head>
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.head?.querySelectorAll('[data-ssr-seo="true"]').forEach((node) => {
+      node.remove();
+    });
+  }, [title, path, noindex]);
 
   return (
     <Helmet>

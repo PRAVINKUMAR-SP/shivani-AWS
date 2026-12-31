@@ -12,13 +12,16 @@ import com.shivanitech.jobportal.model.Invite;
 import com.shivanitech.jobportal.service.AppNotificationService;
 import com.shivanitech.jobportal.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.shivanitech.jobportal.model.Notification;
 import com.shivanitech.jobportal.repository.NotificationRepository;
 
 import java.security.Principal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/jobs")
@@ -50,14 +53,20 @@ public class JobController {
 
     @GetMapping
     public List<Job> getAllJobs() {
-        return jobRepository.findAll();
+        return jobRepository.findActiveJobs();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getJobById(@PathVariable Long id) {
-        return jobRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        Job job = jobRepository.findById(id).orElse(null);
+        if (job == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (!job.publishedActive()) {
+            return ResponseEntity.status(HttpStatus.GONE)
+                    .body(Map.of("message", "This job posting has expired."));
+        }
+        return ResponseEntity.ok(job);
     }
 
     @GetMapping("/employer")
@@ -97,6 +106,15 @@ public class JobController {
         }
         
         job.setEmployer(employer);
+        if (job.getPostedAt() == null) {
+            job.setPostedAt(LocalDateTime.now());
+        }
+        if (job.getExpiresAt() == null) {
+            job.setExpiresAt(job.getPostedAt().plusDays(45));
+        }
+        if (job.getActive() == null) {
+            job.setActive(Boolean.TRUE);
+        }
         Job savedJob = jobRepository.save(job);
 
         if (appNotificationService != null) {
@@ -132,6 +150,17 @@ public class JobController {
         existingJob.setType(updatedJob.getType());
         existingJob.setTags(updatedJob.getTags());
         existingJob.setDescription(updatedJob.getDescription());
+        if (updatedJob.getExpiresAt() != null) {
+            existingJob.setExpiresAt(updatedJob.getExpiresAt());
+            if (updatedJob.getExpiresAt().isAfter(LocalDateTime.now()) && updatedJob.getActive() == null) {
+                existingJob.setActive(Boolean.TRUE);
+            }
+        } else if (existingJob.getExpiresAt() == null) {
+            existingJob.setExpiresAt(LocalDateTime.now().plusDays(45));
+        }
+        if (updatedJob.getActive() != null) {
+            existingJob.setActive(updatedJob.getActive());
+        }
 
         return ResponseEntity.ok(jobRepository.save(existingJob));
     }
