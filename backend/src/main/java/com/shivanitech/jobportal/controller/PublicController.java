@@ -44,6 +44,15 @@ public class PublicController {
 
     @GetMapping("/employers")
     public ResponseEntity<?> getAllEmployers() {
+        List<Job> activeJobs = jobRepository.findActiveJobs();
+        Map<String, Integer> activeJobCounts = new HashMap<>();
+        for (Job job : activeJobs) {
+            if (job.getCompany() != null && !job.getCompany().isBlank()) {
+                String k = job.getCompany().trim().toLowerCase(Locale.ROOT);
+                activeJobCounts.merge(k, 1, Integer::sum);
+            }
+        }
+
         Map<String, Map<String, Object>> companyMap = new LinkedHashMap<>();
 
         for (User u : userRepository.findAll()) {
@@ -58,13 +67,15 @@ public class PublicController {
                         u.getName(),
                         u.getCompanyDescription(),
                         u.getLocation(),
-                        u.getProfilePicUrl()
+                        u.getProfilePicUrl(),
+                        activeJobCounts.getOrDefault(key, 0),
+                        true
                 ));
             }
         }
 
         // Also surface verified hiring companies that currently have active jobs
-        for (Job job : jobRepository.findActiveJobs()) {
+        for (Job job : activeJobs) {
             String companyName = job.getCompany() != null ? job.getCompany().trim() : "";
             if (companyName.isEmpty()) continue;
             String key = companyName.toLowerCase(Locale.ROOT);
@@ -80,7 +91,9 @@ public class PublicController {
                         job.getLocation() != null && !job.getLocation().isBlank()
                                 ? job.getLocation()
                                 : (emp != null ? emp.getLocation() : "Chennai"),
-                        emp != null ? emp.getProfilePicUrl() : null
+                        emp != null ? emp.getProfilePicUrl() : null,
+                        activeJobCounts.getOrDefault(key, 1),
+                        emp == null || Boolean.TRUE.equals(emp.getIsApproved())
                 ));
             }
         }
@@ -94,7 +107,9 @@ public class PublicController {
             String name,
             String companyDescription,
             String location,
-            String profilePicUrl
+            String profilePicUrl,
+            int activeJobsCount,
+            boolean verified
     ) {
         Map<String, Object> dto = new LinkedHashMap<>();
         dto.put("id", id);
@@ -103,6 +118,8 @@ public class PublicController {
         dto.put("companyDescription", companyDescription);
         dto.put("location", location);
         dto.put("profilePicUrl", profilePicUrl);
+        dto.put("activeJobsCount", activeJobsCount);
+        dto.put("verified", verified);
         return dto;
     }
 }

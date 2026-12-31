@@ -348,16 +348,53 @@ export default function JobDetails({ onLoginClick }) {
           {/* Right Sidebar */}
           <div className="space-y-6">
             <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">About {job.company}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                {job.employer?.companyDescription || `${job.company} is a verified hiring partner on Shivani Technologies.`}
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">About {job.company}</h2>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50">
+                  <ShieldCheck className="w-3 h-3" /> Verified Partner
+                </span>
+              </div>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
+                {job.employer?.companyDescription || `${job.company} is an admin-verified employer recruiting directly on Shivani Technologies.`}
               </p>
-              <Link
-                to={`/jobs?company=${encodeURIComponent(job.company)}`}
-                className="w-full sm:w-auto min-h-[42px] px-4 py-2 sm:px-0 sm:py-1 rounded-xl bg-slate-50 dark:bg-slate-700/50 sm:bg-transparent sm:dark:bg-transparent text-blue-600 dark:text-blue-400 font-semibold text-sm inline-flex items-center justify-center sm:justify-start hover:underline"
-              >
-                View all jobs at {job.company} <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
-              </Link>
+              <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-4">
+                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="capitalize">{job.employer?.location || job.location || 'Chennai, India'}</span>
+              </p>
+              <div className="flex flex-col gap-2">
+                <Link
+                  to={`/jobs?company=${encodeURIComponent(job.company)}`}
+                  className="w-full sm:w-auto min-h-[40px] px-4 py-2 sm:px-0 sm:py-1 rounded-xl bg-slate-50 dark:bg-slate-700/50 sm:bg-transparent sm:dark:bg-transparent text-blue-600 dark:text-blue-400 font-semibold text-sm inline-flex items-center justify-center sm:justify-start hover:underline"
+                >
+                  View all jobs at {job.company} <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
+                </Link>
+                <Link
+                  to="/companies"
+                  className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 inline-flex items-center gap-1"
+                >
+                  Browse Verified Companies Directory
+                </Link>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-500" /> Safe Hiring Standards
+              </h2>
+              <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Direct application to verified employer HR queue</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Zero placement charges or hidden fees for seekers</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Active deadline tracking (Closes {expiresAtStr})</span>
+                </li>
+              </ul>
             </div>
 
             {relatedJobs.length > 0 && (

@@ -80,3 +80,36 @@ Site ownership verification (`googlef152ae70b4d76ae9.html`) and Google Tag Manag
 3. **Enhancements & Indexing Quality**:
    - Inspect **Job Postings** rich results in Search Console for zero critical errors on `hiringOrganization`, `jobLocation`, `datePosted`, `validThrough`, and numeric `baseSalary`.
    - Confirm expired job postings return HTTP `410 Gone` cleanly without triggering Soft 404 flags on active category pages.
+
+---
+
+## 6. Phase 3 — Google Ranking Growth & Expansion Plan (Do Not Multiply Thin Pages)
+
+Hold the page count at the current focused set (`7` Chennai role pages + `6` Chennai location pages + `/career-guides` hub & `4` guides) and channel effort into **indexing, trust, real corridor jobs, CTR, and authority**:
+
+### Priority Keyword Targets
+| Priority | Keyword | Canonical Page |
+| :--- | :--- | :--- |
+| **Priority 1** | `Jobs in Chennai` | `/jobs-in-chennai` |
+| **Priority 1** | `IT Jobs in Chennai` | `/it-jobs-in-chennai` |
+| **Priority 1** | `Freshers Jobs in Chennai` | `/fresher-jobs-in-chennai` |
+| **Priority 2** | `React Developer Jobs in Chennai` | `/react-developer-jobs-in-chennai` |
+| **Priority 2** | `Java Developer Jobs in Chennai` | `/java-developer-jobs-in-chennai` |
+| **Priority 2** | `Software Developer Jobs in Chennai` | `/software-developer-jobs-in-chennai` |
+| **Priority 2** | `Jobs in OMR Chennai` | `/jobs-in-omr-chennai` |
+
+### Phase 3 Action Checklist
+1. **[Critical] Verify All 17 New URLs Are Indexed**:
+   - Re-submit `https://shivanitech.in/sitemap.xml` in Search Console and use **URL Inspection -> Request Indexing** starting with Priority 1 pages (`/jobs-in-chennai`, `/it-jobs-in-chennai`, `/fresher-jobs-in-chennai`), then Priority 2 pages (`/react-developer-jobs-in-chennai`, `/java-developer-jobs-in-chennai`, `/software-developer-jobs-in-chennai`, `/jobs-in-omr-chennai`), followed by the remaining location hubs and guides.
+2. **[Critical] Validate Server-Rendered HTML Across Every URL**:
+   - Automated backend check: `Phase3SeoValidationTests.java` verifies HTTP `200`, unique `<title>`, meta description, self-canonical URL, `index, follow`, `<h1>`, and valid `JSON-LD` (`BreadcrumbList`, `ItemList`/`Article`, `FAQPage`) across all 17 URLs.
+   - Live spot check after Render deploy finishes: confirm `view-source:https://shivanitech.in/jobs-in-chennai` and `/jobs-in-omr-chennai` contain full `<title>`, `<meta name="description">`, `canonical`, JSON-LD, and `<h1>` before client JavaScript runs.
+3. **[High] Populate Real Corridor Job Listings on Location Pages**:
+   - Employers can select Chennai corridors directly (`OMR, Chennai`, `Guindy, Chennai`, `Velachery, Chennai`, `T. Nagar, Chennai`, `Tambaram, Chennai`, `Ambattur, Chennai`, `Villivakkam, Chennai`) in the Employer Dashboard job form so each corridor page displays genuine matching openings alongside Chennai-wide roles.
+4. **[High] Lift Low-CTR Pages with High Impressions**:
+   - In Search Console -> Performance -> Filter `Position <= 20` sorted by **Impressions**: tighten `<title>` tags with brackets/benefit hooks and expand top `FAQPage` questions whenever CTR drops below `2%`.
+5. **[High/Medium] Trust Signals & Backlinks**:
+   - Surface verified employer status (`Admin-Verified Employers`), zero candidate fees, active role counts (`/api/public/employers`), and closing dates directly on `/companies`, `/jobs/:id/:slug`, and all landing pages.
+6. **Phase 4 Geographic Expansion Gate (Other Tamil Nadu Cities)**:
+   - Once Chennai Priority 1 & Priority 2 queries consistently rank in top results with steady organic traffic, replicate this proven pattern for **Coimbatore, Madurai, Trichy, and Salem**.
+

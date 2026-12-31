@@ -398,7 +398,14 @@ const EmployerDashboard = () => {
                       value={newJob.location}
                       onChange={val => setNewJob({ ...newJob, location: val })}
                       options={[
-                        { value: 'Chennai', label: 'Chennai (Tamil Nadu)' },
+                        { value: 'Chennai', label: 'Chennai (All Locations)' },
+                        { value: 'OMR, Chennai', label: 'OMR & Sholinganallur, Chennai' },
+                        { value: 'Guindy, Chennai', label: 'Guindy & Ekkatuthangal, Chennai' },
+                        { value: 'Velachery, Chennai', label: 'Velachery & Taramani, Chennai' },
+                        { value: 'T. Nagar, Chennai', label: 'T. Nagar & Central Chennai' },
+                        { value: 'Tambaram, Chennai', label: 'Tambaram & MEPZ SEZ, Chennai' },
+                        { value: 'Ambattur, Chennai', label: 'Ambattur IT Park, Chennai' },
+                        { value: 'Villivakkam, Chennai', label: 'Villivakkam & Padi, Chennai' },
                         { value: 'Coimbatore', label: 'Coimbatore (Tamil Nadu)' },
                         { value: 'Madurai', label: 'Madurai (Tamil Nadu)' },
                         { value: 'Trichy', label: 'Trichy (Tamil Nadu)' },

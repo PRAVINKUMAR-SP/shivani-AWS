@@ -3,7 +3,7 @@ import { useParams, useLocation, Link } from 'react-router-dom';
 import axios from 'axios';
 import {
   ArrowLeft, MapPin, Briefcase, IndianRupee, GraduationCap,
-  CheckCircle2, Sparkles, Award, FileCheck2, ArrowRight, Train, BookOpen
+  CheckCircle2, Sparkles, Award, FileCheck2, ArrowRight, Train, BookOpen, ShieldCheck
 } from 'lucide-react';
 import Seo from '../components/Seo';
 import JobCard from '../components/JobCard';
@@ -188,6 +188,17 @@ export default function JobCategory({ onLoginClick, presetSlug }) {
                   <Train className="w-3.5 h-3.5 text-blue-500" /> {chennaiConfig.transitNote}
                 </p>
               )}
+              <div className="flex flex-wrap justify-center gap-3 pt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5" /> Verified Employers
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Zero Candidate Fees
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Active Closing Dates
+                </span>
+              </div>
             </div>
           )}
         </section>
